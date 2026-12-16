@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Copy Dock's agent skills (Dcard/Dock packages/dock-mcp-core/skills/) into plugins/dock-space/skills/.
+// Copy Dock's deck skills (Dcard/Dock packages/dock-mcp-core/skills/, the SKILLS below) into
+// plugins/dock-space/skills/.
 //
 //   node scripts/sync-dock-skills.mjs <path to a Dcard/Dock clone> <commit or ref>
 //
@@ -8,6 +9,8 @@
 // `dock-slides/references/plan.md`, so dock-slides/SKILL.md links its modules as `plan/SKILL.md`.
 // On disk those links have to name the file, so this rewrites them to `references/plan.md`.
 // Each rewrite in REWRITES stops the sync when Dock's page no longer has the text it replaces.
+// The sync also stops when a copied page names an image file: with a listing icon, the Claude plugin
+// directory refuses a plugin whose text does.
 // The commit is written into plugins/dock-space/README.md, and each page is compared with what
 // app.dock.space serves now, so a copy taken ahead of production shows up before it ships.
 
@@ -23,6 +26,8 @@ if (!dock || !ref) {
 
 const ORIGIN = 'https://app.dock.space';
 const SOURCE = 'packages/dock-mcp-core/skills/';
+// Dock's other skills (dock-apps) are not about decks and are not in the plugin.
+const SKILLS = ['dock-slides', 'dock-slides-visual'];
 const root = resolve(import.meta.dirname, '..');
 const out = join(root, 'plugins/dock-space/skills');
 const readme = join(root, 'plugins/dock-space/README.md');
@@ -42,7 +47,7 @@ const REWRITES = [
   // (MCP_FORWARDS_CREDENTIAL_ENV). It takes PWD for a password, and "op" then "read" (across
   // punctuation and line breaks) or "op" then a code span for the 1Password CLI.
   [
-    'dock-slides-visual/SKILL.md',
+    'dock-slides-visual/references/html-block-live.md',
     '"file://$PWD/orbit/index.html#still"',
     '"file://$(realpath orbit)/index.html#still"',
   ],
@@ -50,6 +55,34 @@ const REWRITES = [
     'dock-slides-visual/SKILL.md',
     'op. Read them with `dock_slides_verb_describe`.',
     'op; each one\'s arguments are in `dock_slides_verb_describe`.',
+  ],
+  // Image file names, until app.dock.space serves Dcard/Dock#58753's fix: drop these then.
+  [
+    'dock-slides-visual/references/html-block-live.md',
+    '`dock slides html-block insert <deck-id> --slide <sl> --box 0,0,960,540 --html <dir> --render fallback.png`.',
+    '`dock slides html-block insert <deck-id> --slide <sl> --box 0,0,960,540 --html <dir> --render <frame>`,\n' +
+      'where `<frame>` is a screenshot of the page saved as a PNG file.',
+  ],
+  [
+    'dock-slides-visual/references/html-block-live.md',
+    '--screenshot=fallback.png "file://$(realpath orbit)/index.html#still"',
+    '--screenshot=<frame> "file://$(realpath orbit)/index.html#still"',
+  ],
+  [
+    'dock-slides-visual/references/html-block-live.md',
+    '--html orbit --render fallback.png\n```\n',
+    '--html orbit --render <frame>\n```\n\n' +
+      "Name `<frame>` with the PNG extension: Chrome picks the screenshot's format from it.\n",
+  ],
+  [
+    'dock-slides-visual/references/effects-and-diagrams.md',
+    '(an `.svg` inserted as a picture,',
+    '(an SVG file inserted as a picture,',
+  ],
+  [
+    'dock-slides/references/link.md',
+    'hashed build paths (`/_next/static/media/<name>.<hash>.png`)',
+    'hashed build paths (under `/_next/static/media/`)',
   ],
 ];
 // What that check reads as a credential. A match left in a copied page needs a rewrite above.
@@ -63,7 +96,7 @@ const sha = git(['rev-parse', '--verify', `${ref}^{commit}`]).trim();
 const source = new Map(
   git(['ls-tree', '-r', '--name-only', sha, SOURCE])
     .split('\n')
-    .filter(Boolean)
+    .filter(path => SKILLS.some(skill => path.startsWith(`${SOURCE}${skill}/`)))
     .map(path => [path.slice(SOURCE.length), git(['show', `${sha}:${path}`], 'buffer')]),
 );
 const copy = new Map(source);
@@ -82,6 +115,16 @@ const credentials = pages.flatMap(([file, text]) =>
   ),
 );
 if (credentials.length) throw new Error(`credential-looking text in copied pages:\n  ${credentials.join('\n  ')}`);
+
+const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|svg|ico)\b/iu;
+const images = [...copy].flatMap(([file, bytes]) => [
+  ...(IMAGE_FILE.test(file) ? [file] : []),
+  ...bytes
+    .toString('utf8')
+    .split('\n')
+    .flatMap((line, i) => (IMAGE_FILE.test(line) ? [`${file}:${i + 1}: ${line.trim()}`] : [])),
+]);
+if (images.length) throw new Error(`image file names in copied pages (add a rewrite above):\n  ${images.join('\n  ')}`);
 
 // Fenced code is skipped: the examples hold `](` that are not links.
 const broken = pages.flatMap(([file, text]) =>
