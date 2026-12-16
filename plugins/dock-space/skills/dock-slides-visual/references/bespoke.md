@@ -8,8 +8,10 @@ Is every title a conclusion? Swap the subject, how many slides must be redrawn? 
 
 ## The plan turn: write the brief
 
-Write the brief into the plan block, in the fields Dock's plan format names. It is short so the card
-can hold it: every text one sentence, at most 300 characters.
+Write the brief into the plan's ```dock-plan block: after the slides, as its last key, an `"art"`
+object with the deck fields below, `scale` (`title`, `body`, `caption`) and `margin` in points; on every
+slide row, after `"composition"`, the slide fields below and `"bg"`: `"light"` or `"dark"`. No tool
+takes the brief; the block is its record. Every text: one sentence of at most 300 characters.
 
 **Deck (`art`).**
 
@@ -20,11 +22,11 @@ can hold it: every text one sentence, at most 300 characters.
   records each slide's sample or condition; an LCD readout that gives each slide's own settings; a
   seam that marks what gets cut. Decoration that only looks like the trade (a ruler, a colour bar)
   is not one.
-- `accents`: 2–3 colours used only on objects and data; text stays ink or muted. `palette` holds ink
-  and paper, `backgrounds` the grounds, held to 4.5:1 as the format says.
-- `faces`: display and body from the faces the server render draws: Noto Sans TC, Noto Serif TC,
-  Chiron Hei HK H, IBM Plex Mono, Courier New. Cormorant Garamond, EB Garamond, DM Serif Display,
-  Playfair Display, Inter, Space Grotesk and IBM Plex Sans fall back to a substitute.
+- `accents`: 2–3 colours used only on objects and data; text stays ink or muted. `palette` holds `ink`
+  and `paper`; `backgrounds` holds `light` and `dark`, each a `fill` with `ink` and `muted` at 4.5:1.
+- `faces`: display and body, the Latin faces the render draws: Noto Sans, Gelasio, IBM Plex Mono
+  (Inter and the Garamonds fall back). A CJK face (Noto Sans TC, Noto Serif TC, Chiron Hei HK H) fills
+  them only on Chinese, Japanese or Korean slides; elsewhere it goes in `majorEa` / `minorEa`.
 - `motherImage`: `shows` (the subject, geometric and simple), `material` (colour, finish, edges),
   `parts` (the parts list every later picture must match), `light` (one hard window light, its
   side), `background` (stone, plaster, wood). No text, logo or real brand in it.
@@ -66,15 +68,21 @@ cards, #39 RACI, #77 SWOT. Relation: #20 three-circle Venn, #60 bubbles, #78 fan
 
 **Mother image, then the cover alone.** Generate the mother image first with `dock_image_generate`,
 the prompt written from `motherImage` part by part. Build the cover alone in one `dock_slides_script`,
-render it, and judge it by the first question: with its text covered, is the subject still
-recognisable? If not, redo the cover once. **Today (#30492):** `dock_image_generate` makes squares
-only: crop it to its frame (`DrawImage` crop), never stretch it. If `dock_image_generate` is
-unavailable or refused, take the cover picture from `dock_image_search` or draw the subject natively.
+render it, and redo it once if, its text covered, the subject is not recognisable. No see-through panel, band or scrim behind the cover's text: type on the photo's calm side or a solid block off an edge (half-slide field, accent bar, palette tint ≤60%); darken it (SetImageEffect lum) only while its subject stays clear, else recrop, swap it or go type-only. Ask for the `size` nearest the frame (`2048x1152`,
+`1152x2048`, `1536x1024`, `1024x1536` or square) and crop the rest with `DrawImage` crop, never
+stretch it. If `dock_image_generate` is unavailable or refused, take the cover picture from `dock_image_search` or draw the subject natively.
+
+**A Chinese title may stand vertical.** A cover title is set horizontally, except when slide 1's title as it ends (the person's edits in) is all Chinese (no Latin letter or half-width digit: ２０％, 二〇二六) in 4–12 characters and the presentation_id ends in 0, 1, 2, 3 or 4, Dock's coin for about one Chinese cover in three: then the cover is composed for a standing title, a split (photo on one side, a solid text area at most 2/3 wide run off the other edge, the one block behind text a cover may have) or a full-bleed photo with a calm side, never a framed photo or a band, and the title stands vertical in the solid area or the calm side, 2 or 3 phrase columns. Decide before the mother image: a
+full-bleed one asks it for a calm side. Set it as written (`SetBodyPr` `vert`
+`eaVert`, bold, 96–112 pt), one paragraph per column, each ending where a phrase ends (夜市， /
+台灣人的 / 晚餐桌), never one character alone; the box the longest column × size + 16 pt tall, other
+text off it. A subtitle takes a thinner column beside it; the rest goes
+horizontal, 18 pt, in the corners.
 
 **A master and named layouts of the deck's own.** In one `dock_slides_script` before the slides:
 `SetThemeColorScheme` with the brief's colours, `SetMasterThemeFonts` with its faces (the CJK slots
 too), the master's background and text styles with no bullet on body text, and the master chrome: a
-kicker, the page number (`SetHeaderFooter` and `SetSlideNumberTotal` for `n / N`) and a mark. Then
+kicker, the slide-number slot (numbers go on after the slides: `dock-slides/numbering`) and a mark. Then
 4–8 layouts by `InsertLayout`, each named for its job and carrying the signature element, their
 slots made with `InsertPlaceholderOfKind`. Slides then go on those layouts (`AddSlideWithLayout`,
 pictures and charts bound with `SetPlaceholderIdx`); only a custom diagram is drawn on the slide
@@ -85,7 +93,6 @@ itself, natively. Ask `dock_slides_verb_describe` for each verb's arguments once
   bare op in `dock_slides_apply` with `execution: "resumable"`, as every op carrying a picture goes.
 - **Today (#30489):** `AddMasterText` takes no size: draw the mark as a picture (`AddMasterImage`),
   or put it on each layout.
-- **Today (#30490):** the page number cannot be zero-padded: `1 / 8`, not `01 / 08`.
 - **Today (#30491):** `dock_slides_fill` cannot put a picture into an empty picture slot: `DrawImage`
   in the slot's frame, delete the slot, bind the picture with `SetPlaceholderIdx`, then send it back
   behind the title.
@@ -96,8 +103,7 @@ real, named things. Each picture's source goes in its slide's notes.
 
 **Content fact check, before hand-over.** Recompute every derived number on the slides (percentages,
 ratios, sums, growth) from the slide's own inputs, and check every concept term against its
-definition. Fix or remove what does not hold: a blind review found `71%` where the inputs gave `~78%`,
-and ISO added into "total light", which ISO is not.
+definition. Fix or remove what does not hold.
 
 **Weakest three.** Render every slide (at most 8 per call), name the three weakest, fix them, and
-render what the fix touched again. Then one `dock_slides_lint` of the whole deck, and hand over.
+render what the fix touched again. Then hand over: Dock lints the whole deck then, and a host that does not runs one `dock_slides_lint` of it first.
