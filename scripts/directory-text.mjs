@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+// What the Claude plugin directory refuses in a plugin folder, as far as gntc-labs/skills#20 and #22 name
+// it: file types and size for an organisation that is not Verified, image file names (the plugins have a
+// listing icon), text it reads as reading a credential, and text it reads as a command. It is a copy of
+// the directory's reasons, not its scan: a clean run here is not the directory's verdict.
+//
+//   node scripts/directory-text.mjs <plugin folder>...
+//
+// Exits 1 and lists every hit when a folder breaks a rule. sync-dock-skills.mjs runs the same rules.
+
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, relative } from 'node:path';
+
+const TEXT_TYPES = new Set(['.md', '.txt', '.json', '.yaml', '.yml']);
+const IMAGE_TYPES = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
+const NON_IMAGE_LIMIT = 500 * 1024;
+// The products' own CLIs, which a skill runs to do its job. Any other program in a shell block is a hit.
+const PRODUCT_CLIS = new Set(['dock', 'vibehost']);
+
+export const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|svg|ico)\b/iu;
+
+export const CREDENTIAL_READS = [
+  ['shell variable', /\$\{?[A-Z_][A-Z0-9_]*\b/gu],
+  ['secret-named variable', /\b[A-Z][A-Z0-9]*_(?:TOKEN|KEY|SECRET|PASSWORD)\b/gu],
+  ['environment read', /\bprocess\.env\b/gu],
+  ['file in the home folder', /~\/\.?[\w-]/gu],
+  // It takes "op" then "read" (across punctuation and line breaks), or "op" then a code span, for the
+  // 1Password CLI.
+  ['1Password `op read`', /\bop\W+read\b/giu],
+  ['1Password `op` with a command substitution', /\bop[.;,:]?\s+[`$]/giu],
+];
+
+export const COMMANDS = [
+  ['install word', /\binstall(?:s|ed|er|ing)?\b/giu],
+  ['package manager', /\b(?:npm|npx|pnpm|yarn|pip3?|brew|curl|wget|sudo|apt-get)\b/giu],
+  ['command substitution', /\$\(/gu],
+  ['user_config variable', /\$\{user_config\./gu],
+  [
+    'agent or settings file',
+    /\.mcp\.json|\bsettings(?:\.local)?\.json|\b(?:CLAUDE|AGENTS)\.md\b|\.[a-z][\w-]*\/[\w.-]+\.(?:json|ya?ml|toml)\b/gu,
+  ],
+  ['hook name', /\b(?:SessionStart|PreToolUse|PostToolUse|UserPromptSubmit)\b/gu],
+  ['Claude Code option', /--(?:allowedTools|disallowedTools|dangerously-skip-permissions)\b/gu],
+  ['agent start', /\bsubagent__spawn\b|\bclaude\s+(?:-p|--print)\b|\bcodex\s+exec\b/gu],
+  ['character code', /&#x?[0-9a-f]+;/giu],
+  ['window.top', /\bwindow\.top\b/gu],
+  ['link not written [text](target)', /<https?:\/\/[^>\s]*>?|^\s*\[[^\]]+\]:\s|<a\s+href/gmu],
+];
+
+/** A line in a sh/bash/shell/zsh/console block that runs a program other than PRODUCT_CLIS. */
+function shellLines(text) {
+  const hits = [];
+  let inShell = false;
+  let continued = false;
+  text.split('\n').forEach((line, i) => {
+    const fence = /^\s*```\s*(\w*)/u.exec(line);
+    if (fence) {
+      inShell = !inShell && /^(?:sh|bash|shell|zsh|console)$/u.test(fence[1]);
+      continued = false;
+      return;
+    }
+    if (!inShell) return;
+    const command = line.trim().replace(/^\$\s+/u, '');
+    const program = command.split(/\s+/u)[0];
+    if (command && !command.startsWith('#') && !continued && !PRODUCT_CLIS.has(program))
+      hits.push(`line ${i + 1}: ${JSON.stringify(command.slice(0, 80))}`);
+    continued = command.endsWith('\\');
+  });
+  return hits;
+}
+
+/** Every rule hit in one file's text, as `<kind>: <match>` strings. */
+export function textHits(text) {
+  return [
+    ...[...CREDENTIAL_READS, ...COMMANDS].flatMap(([kind, pattern]) =>
+      (text.match(pattern) ?? []).map(found => `${kind}: ${JSON.stringify(found)}`),
+    ),
+    ...shellLines(text).map(hit => `shell command, ${hit}`),
+    ...text
+      .split('\n')
+      .flatMap((line, i) => (IMAGE_FILE.test(line) ? [`image file name, line ${i + 1}: ${JSON.stringify(line.trim())}`] : [])),
+  ];
+}
+
+/** Every rule a plugin folder breaks, as `<file>: <reason>` strings. */
+export function scanPlugin(folder) {
+  const files = [];
+  const walk = dir => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else files.push(path);
+    }
+  };
+  walk(folder);
+  const hits = [];
+  let nonImage = 0;
+  for (const path of files) {
+    const file = relative(folder, path);
+    const type = extname(path).toLowerCase();
+    if (IMAGE_TYPES.has(type)) continue;
+    nonImage += statSync(path).size;
+    if (!TEXT_TYPES.has(type)) hits.push(`${file}: file type ${type || '(none)'} is refused`);
+    else hits.push(...textHits(readFileSync(path, 'utf8')).map(hit => `${file}: ${hit}`));
+  }
+  if (nonImage > NON_IMAGE_LIMIT)
+    hits.push(`${(nonImage / 1024).toFixed(1)} KiB of non-image files, over ${NON_IMAGE_LIMIT / 1024} KiB`);
+  return hits;
+}
+
+if (import.meta.filename === process.argv[1]) {
+  const folders = process.argv.slice(2);
+  if (!folders.length) {
+    console.error('usage: node scripts/directory-text.mjs <plugin folder>...');
+    process.exit(2);
+  }
+  let failed = false;
+  for (const folder of folders) {
+    const hits = scanPlugin(folder);
+    console.log(hits.length ? `${folder}: ${hits.length} hits\n  ${hits.join('\n  ')}` : `${folder}: clean`);
+    failed ||= hits.length > 0;
+  }
+  process.exit(failed ? 1 : 0);
+}

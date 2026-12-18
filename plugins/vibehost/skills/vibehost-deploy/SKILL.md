@@ -47,7 +47,7 @@ vibehost deploy . --app my-app --build client --json
 
 The `--json` output is `{ ok: true, data: { url, immutableUrl, ... } }`. The command exits 0 only after the deployment is healthy, so a successful exit means the URL is live.
 
-Tip: `vibehost link --app my-app` inside the project writes `.vibehost/project.json`, after which plain `vibehost deploy` works with no flags.
+Tip: `vibehost link --app my-app` inside the project records the app for that folder, after which plain `vibehost deploy` works with no flags.
 
 ## The MCP server
 

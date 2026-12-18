@@ -111,13 +111,11 @@ r.setAnimationLoop(ms => {
 </script></body></html>
 ```
 
-```sh
-chrome --headless=new --hide-scrollbars --window-size=1280,720 --force-device-scale-factor=2 \
-  --virtual-time-budget=8000 --screenshot=<frame> "file://$(realpath orbit)/index.html#still"
-dock slides html-block insert <deck-id> --slide sl1 --box 0,0,960,540 --html orbit --render <frame>
-```
-
-Name `<frame>` with the PNG extension: Chrome picks the screenshot's format from it.
+Shoot the Fallback with headless Chrome: a 1280×720 window at device scale factor 2, scrollbars
+hidden, an 8000 ms virtual time budget, opening `orbit/index.html#still` by its absolute `file://`
+address and saving the screenshot as `<frame>`. Name `<frame>` with the PNG extension: Chrome picks
+the screenshot's format from it. Then insert the block as above, on `sl1` with the full-slide box,
+`--html orbit` and `--render <frame>`.
 
 Headless Chrome on a machine without a GPU draws WebGL with
 `--use-angle=swiftshader --enable-unsafe-swiftshader`. The insert prints each bundled file

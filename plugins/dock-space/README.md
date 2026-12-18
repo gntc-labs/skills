@@ -41,7 +41,7 @@ Besides the declared MCP server, the skills reach these services:
 | Chrome, Chromium or Edge on your machine | Same HTML path | The CLI opens the page in a local headless browser to render it. |
 | `cdn.jsdelivr.net`, `unpkg.com` | A live HTML block (3-D, a simulation) that loads a pinned library, as the three.js example does | Requests for the library files. The CLI bundles them into the deck, so the block plays with no network afterwards. |
 | EntryDesk's code sandbox | Only when the agent runs in EntryDesk behind Dock's remote MCP and a style needs picture bytes it draws (a paper texture, a tape strip) | The agent writes the picture or a .pptx in the sandbox, and Dock fetches it from EntryDesk through the `ed://` link the sandbox gives. |
-| PyPI (the python-pptx package) | Same sandbox path, when the agent builds a .pptx there | A package download into the sandbox. |
+| PyPI, reached from EntryDesk's sandbox | Same sandbox path, when EntryDesk sets up python-pptx for a .pptx | EntryDesk's sandbox fetches the python-pptx library. Nothing is sent from your machine. |
 | The agent's own web search | A deck that needs facts from the web | Search queries about the deck's topic, and requests for the pages read. The skills name the search tools of Dock's in-app agent; another agent uses its own. |
 
 ### Retention

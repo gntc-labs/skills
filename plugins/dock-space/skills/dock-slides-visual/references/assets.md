@@ -20,7 +20,7 @@ raw base64 bytes or a `dock-asset://asset_…`. Pick the path by what you are ru
 MCP, which `dock mcp call` also talks to, takes `url` alone and refuses `file_path`.
 
 **A: sandbox → `ed://` uri → asset.** EntryDesk's sandbox has Python with pillow and numpy
-(python-pptx can be added from PyPI too).
+(python-pptx too; EntryDesk's own pptx skill sets it up).
 
 1. Write the PNG (a 128–256 px seamless paper tile, a tape strip with alpha, a scanline background)
    or a whole .pptx to a file in the sandbox.

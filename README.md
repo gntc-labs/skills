@@ -120,9 +120,10 @@ The script changes these lines and leaves every other byte as Dock wrote it:
 - In `dock-slides/SKILL.md` it points the module links at the files (`plan/SKILL.md` becomes `references/plan.md`) and says where a `dock-slides/<module>` name lives on disk, so an agent without `dock_skill` can open them.
 - Text about AI-made pictures (`dock_image_generate`, `dock_slides_svg_picture_generate`), which Dock marks `<!-- ai-media -->`, is cut: Dock's server gives a Claude client neither tool and cuts the same text from what its `dock_skill` tool returns. app.dock.space publishes the pages with that text in, so the script compares them with the markers dropped.
 - In `dock-slides-visual/SKILL.md`, the sentence after "ONE `DrawImage` op" names `dock_slides_verb_describe` at its end, because the Claude plugin directory takes the word "op" right before "Read", or right before a code span, for the 1Password CLI.
-- Words the directory reads as install steps (gntc-labs/skills#22): `dock-slides-visual/references/assets.md` names the python-pptx package without its install line, the three.js example in `html-block-live.md` loads the library from `unpkg.com` instead of jsDelivr's npm path, and `dock-slides/references/link.md` says "the nearest face the deck can use". Dock carries the same edits; once app.dock.space serves them, these rewrites no longer match, the script stops on them, and they are dropped.
+- In `dock-slides/references/research.md`, the paragraph that hands web research to Dock's in-app agent's `subagent__spawn` keeps only its "tool missing" branch: search with your own tool. A Claude client has no `subagent__spawn`, and the directory reads that step as starting another agent. Dock keeps the paragraph, because its agent's prompts name the tool.
+- Words the directory reads as commands (gntc-labs/skills#22): `dock-slides-visual/references/assets.md` says EntryDesk's pptx skill sets up python-pptx instead of naming its install line, the three.js example in `html-block-live.md` loads the library from `unpkg.com` instead of jsDelivr's npm path, its headless Chrome shot is described in words instead of a shell block, and `dock-slides/references/link.md` says "the nearest face the deck can use". Dock carries the same edits (Dcard/Dock#60239); once app.dock.space serves them, these rewrites no longer match, the script stops on them, and they are dropped.
 
-The script stops if a copied page still holds a shell variable, any of those credential patterns, an image file name, or text the directory reads as a command (install words, package managers, agent and settings file names, Claude Code hooks and options, character codes, `window.top`, links not written as `[text](target)`).
+The script stops if a copied page, or the hand-written `plugins/dock-space/README.md` or `plugin.json`, breaks a rule in [`scripts/directory-text.mjs`](scripts/directory-text.mjs) (next section).
 
 To update them, change the skills in Dock, then copy the commit that app.dock.space serves with the sync script, as the [repository README](https://github.com/gntc-labs/skills#readme) says. The script prints any page that differs from what app.dock.space serves now. Bump the plugin's version afterwards, as for any other skill change.
 
@@ -158,6 +159,7 @@ plugins/
     skills/dock-slides-visual/SKILL.md
 scripts/
   sync-dock-skills.mjs          # copies the Dock skills from a Dcard/Dock commit
+  directory-text.mjs            # checks a plugin folder against what the Claude plugin directory refuses
 LICENSE                         # MIT, for every plugin here
 ```
 
@@ -167,11 +169,14 @@ Each product is one plugin under `plugins/`; each capability is one `skills/<nam
 
 ### Claude plugin directory
 
-Before submitting a plugin to the directory (<https://claude.ai/directory/manage>), run its checks locally; this runs a subset of what the portal's **Validate** does:
+Before submitting a plugin to the [directory](https://claude.ai/directory/manage), run its checks locally; this runs a subset of what the portal's **Validate** does:
 
 ```bash
 claude plugin validate --profile directory --strict plugins/vibehost
+node scripts/directory-text.mjs plugins/vibehost plugins/dock-space
 ```
+
+`scripts/directory-text.mjs` checks a plugin folder against the reasons the directory gave in #20 and #22 (the rules below). It is a copy of those reasons, not the directory's own scan, so a clean run is not the directory's verdict.
 
 - The plugin needs a license: the `LICENSE` at the repository root counts for every plugin under `plugins/`, and each `plugin.json` also sets `"license": "MIT"`.
 - `.claude-plugin/icon.png` (a square PNG, 512 to 2048 px, under 2 MB) becomes the listing icon only the first time the plugin is saved or submitted in the portal. Changing it later doesn't change the listing.
@@ -179,7 +184,7 @@ claude plugin validate --profile directory --strict plugins/vibehost
 - The directory's **Data handling** step asks whether any skill sends data to a service other than the declared connectors; the answer "Yes" points reviewers at the plugin's README. `plugins/vibehost/README.md` and `plugins/dock-space/README.md` list every such service and what the skills store, so update them when a skill starts calling something new (for Dock, check after each sync).
 - The directory reads every file that isn't an image or font only up to 256 KiB, and holds any other binary (`.ico`, `.zip`, …) for review. Keep scripts and templates under that size and generate other binaries at build time.
 - From an organisation that is not Verified, the directory accepts only Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO images, with at most 500 KiB of non-image files in the plugin. `.js`, `.mjs`, `.css` and `.html` are refused, which is why the games live in `vibehost-games`, a plugin installed from this marketplace and not submitted to the directory.
-- The directory refuses a plugin whose text it reads as commands or as reading a credential, in every file, README and `plugin.json` included: install steps and package-manager names, shell variables such as `$TOKEN`, settings and credential file names such as `.mcp.json`, agent file names, hook names, Claude Code options, steps that start another agent, `${user_config.…}`, character codes such as `&#39;`, `window.top`, and links not written as `[text](target)`. Install commands stay in this README, outside the plugin folders; the plugin READMEs link here. A skill that needs a secret asks for it through a `userConfig` option with `sensitive: true`, and examples use a fake value (`YOUR_API_KEY`).
+- The directory refuses a plugin whose text it reads as commands or as reading a credential, in every file, README and `plugin.json` included: install steps and package-manager names, shell variables such as `$TOKEN`, settings and credential file names such as `.mcp.json`, agent file names, hook names, Claude Code options, steps that start another agent, `${user_config.…}`, character codes such as `&#39;`, `window.top`, and links not written as `[text](target)`. A shell block in a skill runs only the product's own CLI (`dock`, `vibehost`). Install commands stay in this README, outside the plugin folders; the plugin READMEs link here. A skill that needs a secret asks for it through a `userConfig` option with `sensitive: true`, and examples use a fake value (`YOUR_API_KEY`).
 
 ## License
 
