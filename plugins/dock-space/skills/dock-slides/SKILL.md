@@ -1,6 +1,6 @@
 ---
 name: dock-slides
-description: Use whenever the user asks to make, draft, redo or improve a deck, presentation, slides, 簡報 or 投影片 in Dock, even when they name no tool.
+description: Use whenever the user asks to make, draft, redo or improve a deck, presentation, slides, 簡報 or 投影片 in Dock.
 ---
 
 # Making a deck in Dock

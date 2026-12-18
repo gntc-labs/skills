@@ -45,8 +45,7 @@ Show the plan in your reply before you create anything:
 - a series of two or more source numbers as a native chart, one alone as its picture;
 - the pictures: which slides carry one and what each shows, judged by what this audience expects to
   see (a beauty or product deck shows texture and product, a news deck its people). Load
-  `dock-slides/pictures` now: a named person, brand, place or event comes from `dock_image_search`,
-  and `dock_image_generate` draws only what claims no fact. A plan with none names the reason and
+  `dock-slides/pictures` now: a named person, brand, place or event comes from `dock_image_search`. A plan with none names the reason and
   what carries the material instead; the effort of making them is not a reason;
 - each file, screenshot, link or page the user handed over, and where it goes: the slide and the
   part of it that slide shows (an example cropped out of a screenshot), or its facts only, with why.

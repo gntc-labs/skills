@@ -1,6 +1,6 @@
 ---
 name: dock-slides-visual
-description: The look of every Dock deck, built from native objects, with style packs for torn-paper collage, kinetic typography, retro CRT, board explainer, pixel art. Load it after dock-slides for every deck; a style, mood or "video-like" ask (拼貼, 撕紙, 動態字, 復古, 像素, 視覺化說明) loads style-packs.
+description: The look of every Dock deck, built from native objects, with style packs for torn-paper collage, kinetic typography, retro CRT, board explainer, pixel art. It applies to every deck, after dock-slides; style-packs covers a style, mood or "video-like" ask (拼貼, 撕紙, 動態字, 復古, 像素, 視覺化說明).
 ---
 
 # High-design decks in Dock
@@ -18,7 +18,7 @@ If your host defers tool schemas, load these in one search:
 `dock_slides_apply`, `dock_slides_script`, `dock_slides_verb_search`, `dock_slides_verb_describe`,
 `dock_slides_lint`, `dock_slides_render`, `dock_slides_verify`,
 `dock_slides_layouts`, `dock_slides_insert_from_asset`, `dock_slides_arrange`, `dock_slides_get`, `dock_slides_read`, `dock_slides_create`,
-`dock_slides_export`, `dock_slides_upsert_chart`, `dock_slides_upsert_table`, `dock_brand_kit_apply`, `dock_asset_upload`, `dock_library_search`, `dock_slides_library_place`, `dock_image_search` and `dock_image_generate` when the deck needs them.
+`dock_slides_export`, `dock_slides_upsert_chart`, `dock_slides_upsert_table`, `dock_brand_kit_apply`, `dock_asset_upload`, `dock_library_search`, `dock_slides_library_place`, `dock_image_search` when the deck needs them.
 
 ## Modules
 
@@ -235,7 +235,7 @@ replaces any line of it once the plan says why. A 精緻 / Polished deck whose i
 - Cards and bands: `DrawShape` with a two-stop gradient and the soft shadow of 3.1 (`dock-slides-visual/style-packs`).
 - An overlay on a picture or colour field: alpha 70–85.
 - Display type and big numbers: a text gradient (`SetTextRangeFill`) or the hard shadow of 3.3.
-- Pictures from `dock_image_search` for named subjects and `dock_image_generate` for the rest,
+- Pictures from `dock_image_search` for named subjects,
   each placed by one `DrawImage` (crop, an ellipse or rounded frame, shadow) and tied to the
   palette with `SetImageEffect` (duotone or tint), except in an upgrade of an old presentation,
   where every picture keeps its own colours.

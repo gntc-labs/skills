@@ -7,9 +7,7 @@ An icon, illustration or emoji comes from the built-in library, never drawn from
 
 Every other picture is a Dock asset first: `dock_asset_upload` for one you were given (several in one call
 with `url: [...]`); `dock_image_search` for real photos of named places, products, events and things, brand logos, public
-figures and named works, picked by looking at its contact sheet; `dock_image_generate` to draw the rest (every picture
-when the turn's pictures setting is `ai`): still lifes, textures, swatches and light, each abstract or
-of objects so it claims no fact, person or brand. Generation spends the user's AI credits: ask once.
+figures and named works, picked by looking at its contact sheet.
 Pass the `asset_…` id (`dock_slides_fill` also
 imports an https URL); never transcribe a source picture as base64. A few-KB texture tile you
 generated yourself is the one exception (`dock-slides-visual/assets`).
@@ -26,9 +24,6 @@ Place a picture with the tool that writes its slide, which fits it without stret
   the frame and by default crops a picture of another shape centred to fill it (one of the same
   shape keeps the old crop); `fit: contain` shows all of it padded inside the frame, `fit: stretch`
   drops any crop and squeezes it. Give `AddImage` a box of the picture's aspect ratio.
-
-An SVG picture (a vector) comes from `dock_slides_svg_picture_generate`; never write or upload one
-yourself. If it answers `png: none`, say thumbnails show a grey box until the deck is opened in the editor.
 
 Generate at whatever aspect suits the picture; the fit is a crop PowerPoint can adjust. Place it,
 then render and look: no stretch, a face never cropped, the

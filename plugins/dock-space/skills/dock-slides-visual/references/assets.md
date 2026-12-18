@@ -8,19 +8,19 @@ file, or when a whole .pptx comes in.
 Image slots (`AddImage.image`, `SetShapePictureFill.imgB64`, `SetSlideBgFill.imgB64`) take either
 raw base64 bytes or a `dock-asset://asset_…`. Pick the path by what you are running in:
 
-| You are                                                           | Path                                                      |
-| ----------------------------------------------------------------- | --------------------------------------------------------- |
-| An agent with a code sandbox behind Dock's remote MCP (EntryDesk) | **A**: generate in the sandbox, hand Dock its `ed://` uri |
-| An agent on the local Dock MCP server (stdio)                     | `dock_asset_upload` with `file_path`                      |
-| An agent with a shell and the `dock` CLI (`dock mcp call`)        | `dock file upload <path>`; its `id` is the `asset_…`      |
-| Any agent that can produce a few KB of PNG bytes                  | **B**: base64 straight into the slot                      |
-| No code at all                                                    | **C**: native-only texture, or `dock_image_generate`      |
+| You are                                                           | Path                                                                                    |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| An agent with a code sandbox behind Dock's remote MCP (EntryDesk) | **A**: generate in the sandbox, hand Dock its `ed://` uri                               |
+| An agent on the local Dock MCP server (stdio)                     | `dock_asset_upload` with `file_path`                                                    |
+| An agent with a shell and the `dock` CLI (`dock mcp call`)        | `dock file upload <path>`; its `id` is the `asset_…`                                    |
+| Any agent that can produce a few KB of PNG bytes                  | **B**: base64 straight into the slot                                                    |
+| No code at all                                                    | **C**: native-only texture |
 
 `file_path` exists only on the stdio server, where the file is on your own machine. Dock's remote
 MCP, which `dock mcp call` also talks to, takes `url` alone and refuses `file_path`.
 
 **A: sandbox → `ed://` uri → asset.** EntryDesk's sandbox has Python with pillow and numpy
-(`pip install python-pptx` works too).
+(python-pptx too; EntryDesk's own pptx skill sets it up).
 
 1. Write the PNG (a 128–256 px seamless paper tile, a tape strip with alpha, a scanline background)
    or a whole .pptx to a file in the sandbox.
@@ -42,8 +42,7 @@ positions 0–1), `SetFillAlpha` over a solid fill, a background gradient
 custom geometry (3.1), which carries most of the paper look. An icon or illustration you lack:
 `dock_library_search` then `dock_slides_library_place` (`dock-slides/pictures`). A real picture you lack:
 `dock_image_search` for a named person, brand, place, product or event (`dock-slides/pictures`),
-`dock_image_generate` for one that claims no fact (it is charged to the user's AI credits, so ask once), else
-leave a labelled frame and say so in the handover.
+else leave a labelled frame and say so in the handover.
 
 ### 2.1 Bringing in a whole .pptx
 

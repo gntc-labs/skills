@@ -80,7 +80,7 @@ body{margin:0;height:100vh;overflow:hidden;background:#05060c}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 h1{position:absolute;left:6%;bottom:10%;margin:0;color:#fff;font:800 4.6vw/1.1 sans-serif}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head><body><h1>兩萬顆星，一張投影片</h1><script type="module">
 import * as THREE from 'three';
 let s = 7; // seeded: the Fallback and the live page draw the same stars
@@ -111,13 +111,11 @@ r.setAnimationLoop(ms => {
 </script></body></html>
 ```
 
-```sh
-chrome --headless=new --hide-scrollbars --window-size=1280,720 --force-device-scale-factor=2 \
-  --virtual-time-budget=8000 --screenshot=<frame> "file://$(realpath orbit)/index.html#still"
-dock slides html-block insert <deck-id> --slide sl1 --box 0,0,960,540 --html orbit --render <frame>
-```
-
-Name `<frame>` with the PNG extension: Chrome picks the screenshot's format from it.
+Shoot the Fallback with headless Chrome: a 1280×720 window at device scale factor 2, scrollbars
+hidden, an 8000 ms virtual time budget, opening `orbit/index.html#still` by its absolute `file://`
+address and saving the screenshot as `<frame>`. Name `<frame>` with the PNG extension: Chrome picks
+the screenshot's format from it. Then insert the block as above, on `sl1` with the full-slide box,
+`--html orbit` and `--render <frame>`.
 
 Headless Chrome on a machine without a GPU draws WebGL with
 `--use-angle=swiftshader --enable-unsafe-swiftshader`. The insert prints each bundled file

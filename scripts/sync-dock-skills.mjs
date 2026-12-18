@@ -9,14 +9,15 @@
 // `dock-slides/references/plan.md`, so dock-slides/SKILL.md links its modules as `plan/SKILL.md`.
 // On disk those links have to name the file, so this rewrites them to `references/plan.md`.
 // Each rewrite in REWRITES stops the sync when Dock's page no longer has the text it replaces.
-// The sync also stops when a copied page names an image file: with a listing icon, the Claude plugin
-// directory refuses a plugin whose text does.
+// The sync stops when the plugin folder, the copied pages and the hand-written README and plugin.json
+// included, breaks a rule in directory-text.mjs: what the Claude plugin directory refuses.
 // The commit is written into plugins/dock-space/README.md, and each page is compared with what
 // app.dock.space serves now, so a copy taken ahead of production shows up before it ships.
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
+import { IMAGE_FILE, scanPlugin, textHits } from './directory-text.mjs';
 
 const [dock, ref] = process.argv.slice(2);
 if (!dock || !ref) {
@@ -30,7 +31,8 @@ const SOURCE = 'packages/dock-mcp-core/skills/';
 const SKILLS = ['dock-slides', 'dock-slides-visual'];
 const root = resolve(import.meta.dirname, '..');
 const out = join(root, 'plugins/dock-space/skills');
-const readme = join(root, 'plugins/dock-space/README.md');
+const plugin = join(root, 'plugins/dock-space');
+const readme = join(plugin, 'README.md');
 
 const git = (args, encoding = 'utf8') =>
   execFileSync('git', ['-C', dock, ...args], { encoding, maxBuffer: 64 << 20 });
@@ -44,54 +46,52 @@ const REWRITES = [
   ],
   ['dock-slides/SKILL.md', /\]\(([a-z-]+)\/SKILL\.md\)/gu, '](references/$1.md)'],
   // The Claude plugin directory holds a skill page that names a remote host and reads a credential
-  // (MCP_FORWARDS_CREDENTIAL_ENV). It takes PWD for a password, and "op" then "read" (across
-  // punctuation and line breaks) or "op" then a code span for the 1Password CLI.
-  [
-    'dock-slides-visual/references/html-block-live.md',
-    '"file://$PWD/orbit/index.html#still"',
-    '"file://$(realpath orbit)/index.html#still"',
-  ],
+  // (MCP_FORWARDS_CREDENTIAL_ENV). It takes "op" then "read" (across punctuation and line breaks) for
+  // the 1Password CLI.
   [
     'dock-slides-visual/SKILL.md',
     'op. Read them with `dock_slides_verb_describe`.',
     'op; each one\'s arguments are in `dock_slides_verb_describe`.',
   ],
-  // Image file names, until app.dock.space serves Dcard/Dock#58753's fix: drop these then.
+  // Install words and package-manager names, until app.dock.space serves the Dock fix for
+  // gntc-labs/skills#22: drop these then.
   [
-    'dock-slides-visual/references/html-block-live.md',
-    '`dock slides html-block insert <deck-id> --slide <sl> --box 0,0,960,540 --html <dir> --render fallback.png`.',
-    '`dock slides html-block insert <deck-id> --slide <sl> --box 0,0,960,540 --html <dir> --render <frame>`,\n' +
-      'where `<frame>` is a screenshot of the page saved as a PNG file.',
+    'dock-slides-visual/references/assets.md',
+    '(`pip install python-pptx` works too).',
+    "(python-pptx too; EntryDesk's own pptx skill sets it up).",
   ],
   [
     'dock-slides-visual/references/html-block-live.md',
-    '--screenshot=fallback.png "file://$(realpath orbit)/index.html#still"',
-    '--screenshot=<frame> "file://$(realpath orbit)/index.html#still"',
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.js',
   ],
+  ['dock-slides/references/link.md', 'the nearest installed face', 'the nearest face the deck can use'],
   [
     'dock-slides-visual/references/html-block-live.md',
-    '--html orbit --render fallback.png\n```\n',
-    '--html orbit --render <frame>\n```\n\n' +
+    '```sh\n' +
+      'chrome --headless=new --hide-scrollbars --window-size=1280,720 --force-device-scale-factor=2 \\\n' +
+      '  --virtual-time-budget=8000 --screenshot=<frame> "file://$(realpath orbit)/index.html#still"\n' +
+      'dock slides html-block insert <deck-id> --slide sl1 --box 0,0,960,540 --html orbit --render <frame>\n' +
+      '```\n\n' +
       "Name `<frame>` with the PNG extension: Chrome picks the screenshot's format from it.\n",
+    'Shoot the Fallback with headless Chrome: a 1280×720 window at device scale factor 2, scrollbars\n' +
+      'hidden, an 8000 ms virtual time budget, opening `orbit/index.html#still` by its absolute `file://`\n' +
+      "address and saving the screenshot as `<frame>`. Name `<frame>` with the PNG extension: Chrome picks\n" +
+      "the screenshot's format from it. Then insert the block as above, on `sl1` with the full-slide box,\n" +
+      '`--html orbit` and `--render <frame>`.\n',
   ],
+  // Dock's in-app agent hands web research to `subagent__spawn`, which the directory reads as a step
+  // that starts another agent. A Claude client has no such tool and takes the page's "missing" branch,
+  // so the copy keeps only that branch. Dock keeps the paragraph: its agent's prompts name the tool.
   [
-    'dock-slides-visual/references/effects-and-diagrams.md',
-    '(an `.svg` inserted as a picture,',
-    '(an SVG file inserted as a picture,',
-  ],
-  [
-    'dock-slides/references/link.md',
-    'hashed build paths (`/_next/static/media/<name>.<hash>.png`)',
-    'hashed build paths (under `/_next/static/media/`)',
+    'dock-slides/references/research.md',
+    /\*\*Web research\.\*\* With `subagent__spawn`[\s\S]*?Refused or missing: search yourself\.\n/gu,
+    '**Web research.** Search yourself, with your own web search tool, and read only the pages you need: a\n' +
+      'page you read stays here and every later step pays for it. Keep one row per number,\n' +
+      '`{claim, number+unit, quote, url, title, publisher, date}`, `quote` one sentence word for word, from\n' +
+      'pages you opened, and a "not found" list of the questions that have no number.\n',
   ],
 ];
-// What that check reads as a credential. A match left in a copied page needs a rewrite above.
-const CREDENTIAL_READS = [
-  ['shell variable', /\$\{?[A-Z_][A-Z0-9_]*\b/gu],
-  ['1Password `op read`', /\bop\W+read\b/giu],
-  ['1Password `op` with a command substitution', /\bop[.;,:]?\s+[`$]/giu],
-];
-
 const sha = git(['rev-parse', '--verify', `${ref}^{commit}`]).trim();
 const source = new Map(
   git(['ls-tree', '-r', '--name-only', sha, SOURCE])
@@ -99,7 +99,17 @@ const source = new Map(
     .filter(path => SKILLS.some(skill => path.startsWith(`${SOURCE}${skill}/`)))
     .map(path => [path.slice(SOURCE.length), git(['show', `${sha}:${path}`], 'buffer')]),
 );
-const copy = new Map(source);
+// Dock wraps text about AI-made pictures in <!-- ai-media --> ... <!-- /ai-media -->. app.dock.space
+// serves it with the markers dropped; `dock_skill` cuts the spans for a Claude client, which gets no
+// AI picture tools. The plugin's server is reached from Claude, so the copy cuts them too.
+const AI_MEDIA_SPAN = /<!-- ai-media -->([\s\S]*?)<!-- \/ai-media -->/gu;
+const aiMedia = (bytes, keep) => {
+  const text = bytes.toString('utf8');
+  const out = text.replace(AI_MEDIA_SPAN, (_, span) => (keep ? span : ''));
+  if (out.includes('ai-media -->')) throw new Error('an ai-media marker is not closed');
+  return Buffer.from(out);
+};
+const copy = new Map([...source].map(([file, bytes]) => [file, aiMedia(bytes, false)]));
 for (const [page, from, to] of REWRITES) {
   if (!copy.has(page)) throw new Error(`${sha} has no ${SOURCE}${page}: update REWRITES`);
   const text = copy.get(page).toString('utf8');
@@ -109,22 +119,12 @@ for (const [page, from, to] of REWRITES) {
 }
 const pages = [...copy].filter(([file]) => file.endsWith('.md')).map(([file, bytes]) => [file, bytes.toString('utf8')]);
 
-const credentials = pages.flatMap(([file, text]) =>
-  CREDENTIAL_READS.flatMap(([kind, pattern]) =>
-    (text.match(pattern) ?? []).map(found => `${file}: ${kind}: ${JSON.stringify(found)}`),
-  ),
-);
-if (credentials.length) throw new Error(`credential-looking text in copied pages:\n  ${credentials.join('\n  ')}`);
-
-const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|svg|ico)\b/iu;
-const images = [...copy].flatMap(([file, bytes]) => [
-  ...(IMAGE_FILE.test(file) ? [file] : []),
-  ...bytes
-    .toString('utf8')
-    .split('\n')
-    .flatMap((line, i) => (IMAGE_FILE.test(line) ? [`${file}:${i + 1}: ${line.trim()}`] : [])),
+const flagged = [...copy].flatMap(([file, bytes]) => [
+  ...(IMAGE_FILE.test(file) ? [`${file}: image file name`] : []),
+  ...(file.endsWith('.md') ? textHits(bytes.toString('utf8')).map(hit => `${file}: ${hit}`) : []),
 ]);
-if (images.length) throw new Error(`image file names in copied pages (add a rewrite above):\n  ${images.join('\n  ')}`);
+if (flagged.length)
+  throw new Error(`copied pages hold text the Claude plugin directory refuses (add a rewrite above):\n  ${flagged.join('\n  ')}`);
 
 // Fenced code is skipped: the examples hold `](` that are not links.
 const broken = pages.flatMap(([file, text]) =>
@@ -148,6 +148,12 @@ for (const [file, bytes] of copy) {
 writeFileSync(readme, text.replace(marker, `$1${sha}$2`));
 console.log(`copied ${copy.size} files from Dcard/Dock ${sha}`);
 
+const folderHits = scanPlugin(plugin);
+if (folderHits.length) {
+  console.error(`plugins/dock-space breaks the directory's rules:\n  ${folderHits.join('\n  ')}`);
+  process.exitCode = 1;
+}
+
 // app.dock.space serves `<skill>/references/<m>.md` as `<skill>/<m>/SKILL.md`.
 const drift = await Promise.all(
   [...source].map(async ([file, bytes]) => {
@@ -155,7 +161,7 @@ const drift = await Promise.all(
     try {
       const served = await fetch(url, { signal: AbortSignal.timeout(15_000) });
       if (!served.ok) return `${file}: app.dock.space answers ${served.status}`;
-      if (!Buffer.from(await served.arrayBuffer()).equals(bytes)) return `${file}: differs from what app.dock.space serves`;
+      if (!Buffer.from(await served.arrayBuffer()).equals(aiMedia(bytes, true))) return `${file}: differs from what app.dock.space serves`;
     } catch (error) {
       return `${file}: could not read ${url} (${error.message})`;
     }
