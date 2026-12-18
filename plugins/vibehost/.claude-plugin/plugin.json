@@ -1,7 +1,7 @@
 {
   "name": "vibehost",
-  "description": "VibeHost's MCP server plus an agent skill to deploy, share and manage static sites and Next.js apps from the VibeHost MCP tools or CLI.",
-  "version": "0.4.0",
+  "description": "VibeHost's MCP server plus an agent skill to deploy static sites and Next.js apps. In your name, the server's tools can publish apps, make them public or share them by link, change who has access, invite people and delete apps.",
+  "version": "0.4.1",
   "author": {
     "name": "GNTC Labs",
     "email": "developer@gntc.com"

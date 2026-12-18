@@ -13,6 +13,32 @@ The plugin is named `dock-space` because "dock" is another company's listing in 
 
 Docs: [dock.space/agents](https://dock.space/agents) (it sets up the same server with a personal access token; the plugin signs in with OAuth instead) · Privacy: [dock.space/privacy](https://dock.space/privacy) · Terms: [dock.space/terms](https://dock.space/terms)
 
+## What the server's tools can do
+
+The MCP server has over 170 tools. Many only read. The others act in your name, limited by the scopes you approve when you sign in and by your access to each item. Besides writing docs, decks, sheets and pages, they can publish, share by moving, send comments and proposals, delete, spend AI credits, and send page images to an OCR service:
+
+| What they can do | Tools |
+| --- | --- |
+| Publish an HTML page, live at once for everyone who can open it | `dock_app_upload_html` |
+| Publish a database form so people can fill it in, including anyone with the link and no sign-in, or close it | `dock_pagebase_form_access_set` |
+| Change who can see an item: a moved, copied or imported item takes the visibility and access of the folder it lands in, and a move to a narrower audience turns off the public links and publications under it | `dock_move`, `dock_node_copy`, `dock_import`, and the create tools when given a folder |
+| Let every workspace member read an uploaded picture or file | `dock_asset_upload` with `shared` |
+| Turn a page into a skill that people who can read it can switch on | `dock_skill_convert` |
+| Restrict editing of a Word document for every editor, or lift it | `dock_doc_protect` |
+| Post a comment that others in the workspace see, or resolve a thread | `dock_comment_create`, `dock_comment_resolve` |
+| Send a proposed change for a person to accept | `dock_page_propose`, `dock_slides_propose`, `dock_text_propose`, `dock_slides_fact_check_fix` |
+| Edit a doc, deck or sheet while others have it open, so they see each change at once | `dock_doc_edit`, `dock_slides_edit`, `dock_sheet_edit` and the other edit tools |
+| Move items to the trash, where every member stops seeing them until someone restores them | `dock_node_trash` (it needs your agreement in the conversation) |
+| Delete slides, shapes, or parts of a document, or rearrange and remove PDF pages and annotations | `dock_slides_edit_destructive`, `dock_slides_manage`, `dock_doc_edit_destructive`, `dock_pdf_edit_pages`, `dock_pdf_edit_annotations` |
+| Delete a database property, or change its type and clear the values that do not convert (only when told to accept that loss) | `dock_pagebase_property_update` |
+| Replace a page, deck or document with an earlier version | `dock_page_restore_version`, `dock_slides_restore_version`, `dock_slides_revert_turn` |
+| Archive a saved memory | `dock_memory_delete` |
+| Spend your Dock AI credits or quota | `dock_image_generate` (an outside image provider draws the picture from the prompt), `dock_image_cutout`, `dock_slides_svg_picture_generate` |
+| Send pages to an outside service | `dock_slides_convert_from_images` sends the page images to the workspace's OCR provider (Google Vision, when configured) and uses OCR quota |
+| Fetch from the web | `dock_image_search` searches the web for pictures; `dock_asset_upload` given a URL makes Dock's server download it |
+
+No tool grants a named person access to an item, and none pays for anything outside your Dock credits.
+
 ## Getting the plugin
 
 The [repository README](https://github.com/gntc-labs/skills#readme) says how to add it in Claude Code and Codex. Codex lists the skills as `dock-space:dock-slides` and `dock-space:dock-slides-visual`.
