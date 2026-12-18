@@ -17,28 +17,13 @@ The user says something like:
 
 Or you've just produced a static build output (`dist/`, `out/`, `build/`) or a Next.js build, and the natural next step is hosting it.
 
-If the user has no VibeHost account yet, point them at <https://vibehost.com/signup> — deploying requires an authenticated session.
+If the user has no VibeHost account yet, point them at [vibehost.com/signup](https://vibehost.com/signup): deploying requires an authenticated session.
 
 ## Setup
 
-This plugin also brings VibeHost's MCP server (`vibehost`, `https://api.vibehost.com/mcp`). When `vibehost --version` fails but the server's tools are in the session, deploy with them ([The MCP server](#the-mcp-server)) instead of installing the CLI.
+This plugin brings VibeHost's MCP server (`vibehost`, `https://api.vibehost.com/mcp`); deploy with its tools ([The MCP server](#the-mcp-server)). When `vibehost --version` works, the CLI is the shorter path ([below](#recommended-path-the-cli)). The CLI keeps its own sign-in: `vibehost login` starts a browser sign-in, and `vibehost whoami` shows the session and the active workspace. On a machine without the CLI, deploy with the MCP tools; setting up the CLI is the user's call, covered by the [CLI guide](https://docs.vibehost.com/guides/cli).
 
-Otherwise install the CLI by downloading the installer, reviewing it, then running it — don't pipe it straight into a shell:
-
-```bash
-# macOS / Linux; installs one static binary, user-level only (no sudo)
-curl -fsSL -o vibehost-install.sh https://vibehost.com/install.sh
-cat vibehost-install.sh   # review it first: the script verifies the CLI binary's
-                          # SHA256 against the release manifest before installing
-sh vibehost-install.sh && rm vibehost-install.sh
-
-vibehost login        # device-flow browser login; or VIBEHOST_TOKEN env var for headless/CI
-vibehost whoami        # confirm session + which workspace is active
-```
-
-The installer writes only to `~/.vibehost/` and a bin shim in `~/.local/bin` — no shell-profile edits, no root. It sends an anonymous install beacon (platform, shell version, success/fail); opt out with `VIBEHOST_NO_TELEMETRY=1`.
-
-Auth can come from any of: a prior `vibehost login` (token in `~/.config/vibehost/config.json`), a `VIBEHOST_TOKEN` PAT in the environment (headless/CI), or an MCP OAuth session on `https://api.vibehost.com/mcp`. Most commands accept `--json` for scriptable output — prefer it when parsing.
+Most CLI commands accept `--json` for scriptable output; prefer it when parsing.
 
 ## What VibeHost can host
 
@@ -47,10 +32,10 @@ Auth can come from any of: a prior `vibehost login` (token in `~/.config/vibehos
 
 ## Recommended path: the CLI
 
-The `vibehost` CLI bundles app-creation, file hashing, blob upload, and the deploy into one command with progress output. Prefer it whenever it is installed and you can run shell commands.
+The `vibehost` CLI bundles app-creation, file hashing, blob upload, and the deploy into one command with progress output. Prefer it whenever `vibehost --version` works and you can run shell commands.
 
 ```bash
-vibehost app create my-app                  # once per app; name: lowercase, 2–40 chars, [a-z][a-z0-9-]*
+vibehost app create my-app                  # once per app; name: 2–40 lowercase letters, digits or hyphens, starting with a letter
 vibehost deploy ./dist --app my-app --json  # every time
 
 # Next.js app instead of a static build (private beta — see above; server build by default):
@@ -66,9 +51,9 @@ Tip: `vibehost link --app my-app` inside the project writes `.vibehost/project.j
 
 ## The MCP server
 
-Use it when you can't run a shell, or when the CLI isn't installed and the server's tools are in the session (this plugin brings the server). The deploy is a sequence of tool calls. **Read each tool's own `description` for the authoritative parameter schema** — the names and order are below, but don't hardcode argument shapes from this doc.
+Use it when you can't run a shell, or when `vibehost --version` fails and the server's tools are in the session (this plugin brings the server). The deploy is a sequence of tool calls. **Read each tool's own `description` for the authoritative parameter schema** — the names and order are below, but don't hardcode argument shapes from this doc.
 
-**Signing in.** Until the user signs in, Claude Code lists only the server's `authenticate` tool. Call it, give the user the URL it returns (sign in, then approve), and the other tools appear once they approve. If their browser ends on a `localhost` page that doesn't load, pass that page's full address to `complete_authentication`. Codex: `codex mcp login vibehost`.
+**Signing in.** Until the user signs in, Claude Code lists only the server's `authenticate` tool. Call it, give the user the URL it returns (sign in, then approve), and the other tools appear once they approve. If their browser ends on a `localhost` page that doesn't load, pass that page's full address to `complete_authentication`. In Codex the user signs in to the server from Codex's MCP login.
 
 1. `list_apps` — find existing apps in the workspace.
 2. `create_app` — only if the target doesn't exist (`{ name, workspaceId }`).
@@ -86,9 +71,9 @@ Always surface **both** URLs from the result:
 
 ## Pitfalls
 
-- **No `index.html` at the root** — static deploys need one. For client-side-routed SPAs (React Router, Vue Router, Remix SPA mode), the edge has to serve `index.html` on path misses; see <https://docs.vibehost.com/guides/static-sites>. Do **not** add a `_redirects` file — VibeHost doesn't parse it (that's a Netlify/Pages convention).
+- **No `index.html` at the root** — static deploys need one. For client-side-routed SPAs (React Router, Vue Router, Remix SPA mode), the edge has to serve `index.html` on path misses; see the [static sites guide](https://docs.vibehost.com/guides/static-sites). Do **not** add a `_redirects` file — VibeHost doesn't parse it (that's a Netlify/Pages convention).
 - **Tarball rejected** — oversized or malformed builds raise `TARBALL_INVALID`; `error.details` says why. Trim large assets (videos, prod source maps, stray `node_modules`) or upgrade the plan.
-- **Wrong workspace** — a token scoped to workspace A deploying to an app in workspace B returns `TOKEN_WORKSPACE_MISMATCH`. Surface it; don't silently retry elsewhere.
+- **Wrong workspace** — a sign-in scoped to workspace A deploying to an app in workspace B returns `TOKEN_WORKSPACE_MISMATCH`. Surface it; don't silently retry elsewhere.
 - **Discover ids, don't guess** — `appId` and `workspaceId` come from `list_apps` / `vibehost whoami` (or `list_workspaces`). Hardcoding a stale id fails; resolve it live each time.
 - **Read MCP tool schemas first** — when using the MCP path, the parameter shapes vary by tool and evolve over time. Read each tool's own `description` before calling it; don't assume argument shapes from this doc.
 - **Branch on `error.code`, not `error.message`** — codes are stable `SCREAMING_SNAKE_CASE`; messages can reword.
@@ -96,7 +81,7 @@ Always surface **both** URLs from the result:
 
 ## Reference
 
-- Deploy guide: <https://docs.vibehost.com/guides/quickstart>
-- CLI reference: <https://docs.vibehost.com/guides/cli>
-- MCP server: <https://docs.vibehost.com/guides/mcp>
-- Error codes: <https://docs.vibehost.com/reference/errors>
+- [Deploy guide](https://docs.vibehost.com/guides/quickstart)
+- [CLI reference](https://docs.vibehost.com/guides/cli)
+- [MCP server](https://docs.vibehost.com/guides/mcp)
+- [Error codes](https://docs.vibehost.com/reference/errors)

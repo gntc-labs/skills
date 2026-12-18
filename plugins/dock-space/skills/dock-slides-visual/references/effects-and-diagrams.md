@@ -16,10 +16,11 @@ render lacks (`EmbedFont`), a picture inside glyphs, or an SVG picture to edit o
   `SetAnimationTrigger {trigger:"afterPrev"}` for every effect after the first, one per call.
   **Today (#29074):** the build is refused (`animation_build_refused`) on an effect that is not
   `onClick`, so set the build first and change the triggers after.
-  Dock plays a build one element per click only on a 2-D clustered column chart (one plot, no
-  trendline or data table; data labels on or off) whose every effect is that one Wipe or Fade
-  build, each step `onClick` or `afterPrev` with no Delay, Repeat or other option. Any other chart
-  (horizontal bars, stacked, line, pie) plays the whole chart once on the first step and the later
+  Dock plays a build one element per click only on a 2-D column or bar chart (clustered, stacked or
+  percent-stacked; one plot, no trendline or data table; data labels on or off) whose every effect
+  is that one Wipe or Fade build, each step `onClick` or `afterPrev` with no Delay, Repeat or other
+  option. On horizontal or stacked bars only a Wipe By Series or By Category build counts, with no
+  negative values, series lines or reversed axis. Any other chart (line, pie, 3-D, combo, Mekko) plays the whole chart once on the first step and the later
   clicks show nothing new; lint warns `anim-chart-build-whole` with the reason. On such a chart,
   add one whole-chart entrance instead of a build.
 - A SmartArt diagram: `AddDiagram {slide, layout, x, y, w, h, nodes, seed}` (its fields:

@@ -80,7 +80,7 @@ body{margin:0;height:100vh;overflow:hidden;background:#05060c}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 h1{position:absolute;left:6%;bottom:10%;margin:0;color:#fff;font:800 4.6vw/1.1 sans-serif}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head><body><h1>兩萬顆星，一張投影片</h1><script type="module">
 import * as THREE from 'three';
 let s = 7; // seeded: the Fallback and the live page draw the same stars

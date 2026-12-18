@@ -14,7 +14,7 @@ URL given fails and no page of it read, write no plan or deck: follow its error.
 **The look comes from the site.** Write the plan's `art` from the scrape, never from a generic style:
 `accent` is the first colour in `style.colors` that is not a neutral (near-black, near-white or grey), since a site's body text can come first; the neutrals go to
 text and backgrounds. `palette` and the `backgrounds` take the next colours and the site's own light ground; `faces.display` and `faces.body` are `style.fonts` (a web font the
-deck cannot carry becomes the nearest installed face, named as such); `motif` is one sentence on the
+deck cannot carry becomes the nearest face the deck can use, named as such); `motif` is one sentence on the
 hero picture's shape language (rounded cards, line icons, 3-D blobs, a photo grid). Beside the plan,
 say where it came from: "依官網：主色 #005AEE、輔色 #042A7C、字體 PingFang TC".
 
@@ -44,8 +44,7 @@ or under site first, the site's pictures come first:
 - do not judge a site picture's licence: the person gave the site;
 - each picture gets its own line in that slide's notes (`SetNotes`): its url and its page.
 
-`dock_image_search` only for a slide whose own page has no fitting picture; `dock_image_generate` only
-for abstract art that shows no fact, person, brand or product. A site with no usable pictures: search,
+`dock_image_search` only for a slide whose own page has no fitting picture. A site with no usable pictures: search,
 and say so ("官網沒有可用的圖片，改用網路圖片").
 
 **The logo comes only from the site.** When the site's logo cannot be stored, the deck goes without a

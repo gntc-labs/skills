@@ -66,11 +66,8 @@ cards, #39 RACI, #77 SWOT. Relation: #20 three-circle Venn, #60 bubbles, #78 fan
 
 ## The Build, in this order
 
-**Mother image, then the cover alone.** Generate the mother image first with `dock_image_generate`,
-the prompt written from `motherImage` part by part. Build the cover alone in one `dock_slides_script`,
-render it, and redo it once if, its text covered, the subject is not recognisable. No see-through panel, band or scrim behind the cover's text: type on the photo's calm side or a solid block off an edge (half-slide field, accent bar, palette tint ≤60%); darken it (SetImageEffect lum) only while its subject stays clear, else recrop, swap it or go type-only. Ask for the `size` nearest the frame (`2048x1152`,
-`1152x2048`, `1536x1024`, `1024x1536` or square) and crop the rest with `DrawImage` crop, never
-stretch it. If `dock_image_generate` is unavailable or refused, take the cover picture from `dock_image_search` or draw the subject natively.
+**Mother image, then the cover alone.** Build the cover alone in one `dock_slides_script`,
+render it, and redo it once if, its text covered, the subject is not recognisable. No see-through panel, band or scrim behind the cover's text: type on the photo's calm side or a solid block off an edge (half-slide field, accent bar, palette tint ≤60%); darken it (SetImageEffect lum) only while its subject stays clear, else recrop, swap it or go type-only. Take the cover picture from `dock_image_search` or draw the subject natively.
 
 **A Chinese title may stand vertical.** A cover title is set horizontally, except when slide 1's title as it ends (the person's edits in) is all Chinese (no Latin letter or half-width digit: ２０％, 二〇二六) in 4–12 characters and the presentation_id ends in 0, 1, 2, 3 or 4, Dock's coin for about one Chinese cover in three: then the cover is composed for a standing title, a split (photo on one side, a solid text area at most 2/3 wide run off the other edge, the one block behind text a cover may have) or a full-bleed photo with a calm side, never a framed photo or a band, and the title stands vertical in the solid area or the calm side, 2 or 3 phrase columns. Decide before the mother image: a
 full-bleed one asks it for a calm side. Set it as written (`SetBodyPr` `vert`
@@ -97,8 +94,7 @@ itself, natively. Ask `dock_slides_verb_describe` for each verb's arguments once
   in the slot's frame, delete the slot, bind the picture with `SetPlaceholderIdx`, then send it back
   behind the title.
 
-**Pictures.** Up to 3 more `dock_image_generate` pictures, each prompt the mother image's
-description with one change, so every picture shows the same parts; one `dock_image_search` for
+**Pictures.** One `dock_image_search` for
 real, named things. Each picture's source goes in its slide's notes.
 
 **Content fact check, before hand-over.** Recompute every derived number on the slides (percentages,

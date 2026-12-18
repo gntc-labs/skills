@@ -9,8 +9,8 @@
 // `dock-slides/references/plan.md`, so dock-slides/SKILL.md links its modules as `plan/SKILL.md`.
 // On disk those links have to name the file, so this rewrites them to `references/plan.md`.
 // Each rewrite in REWRITES stops the sync when Dock's page no longer has the text it replaces.
-// The sync also stops when a copied page names an image file: with a listing icon, the Claude plugin
-// directory refuses a plugin whose text does.
+// The sync also stops when a copied page names an image file (with a listing icon, the Claude plugin
+// directory refuses a plugin whose text does) or holds text that directory reads as a command.
 // The commit is written into plugins/dock-space/README.md, and each page is compared with what
 // app.dock.space serves now, so a copy taken ahead of production shows up before it ships.
 
@@ -44,46 +44,26 @@ const REWRITES = [
   ],
   ['dock-slides/SKILL.md', /\]\(([a-z-]+)\/SKILL\.md\)/gu, '](references/$1.md)'],
   // The Claude plugin directory holds a skill page that names a remote host and reads a credential
-  // (MCP_FORWARDS_CREDENTIAL_ENV). It takes PWD for a password, and "op" then "read" (across
-  // punctuation and line breaks) or "op" then a code span for the 1Password CLI.
-  [
-    'dock-slides-visual/references/html-block-live.md',
-    '"file://$PWD/orbit/index.html#still"',
-    '"file://$(realpath orbit)/index.html#still"',
-  ],
+  // (MCP_FORWARDS_CREDENTIAL_ENV). It takes "op" then "read" (across punctuation and line breaks) for
+  // the 1Password CLI.
   [
     'dock-slides-visual/SKILL.md',
     'op. Read them with `dock_slides_verb_describe`.',
     'op; each one\'s arguments are in `dock_slides_verb_describe`.',
   ],
-  // Image file names, until app.dock.space serves Dcard/Dock#58753's fix: drop these then.
+  // Install words and package-manager names, until app.dock.space serves the Dock fix for
+  // gntc-labs/skills#22: drop these then.
   [
-    'dock-slides-visual/references/html-block-live.md',
-    '`dock slides html-block insert <deck-id> --slide <sl> --box 0,0,960,540 --html <dir> --render fallback.png`.',
-    '`dock slides html-block insert <deck-id> --slide <sl> --box 0,0,960,540 --html <dir> --render <frame>`,\n' +
-      'where `<frame>` is a screenshot of the page saved as a PNG file.',
+    'dock-slides-visual/references/assets.md',
+    '(`pip install python-pptx` works too).',
+    '(python-pptx can be added from PyPI too).',
   ],
   [
     'dock-slides-visual/references/html-block-live.md',
-    '--screenshot=fallback.png "file://$(realpath orbit)/index.html#still"',
-    '--screenshot=<frame> "file://$(realpath orbit)/index.html#still"',
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.js',
   ],
-  [
-    'dock-slides-visual/references/html-block-live.md',
-    '--html orbit --render fallback.png\n```\n',
-    '--html orbit --render <frame>\n```\n\n' +
-      "Name `<frame>` with the PNG extension: Chrome picks the screenshot's format from it.\n",
-  ],
-  [
-    'dock-slides-visual/references/effects-and-diagrams.md',
-    '(an `.svg` inserted as a picture,',
-    '(an SVG file inserted as a picture,',
-  ],
-  [
-    'dock-slides/references/link.md',
-    'hashed build paths (`/_next/static/media/<name>.<hash>.png`)',
-    'hashed build paths (under `/_next/static/media/`)',
-  ],
+  ['dock-slides/references/link.md', 'the nearest installed face', 'the nearest face the deck can use'],
 ];
 // What that check reads as a credential. A match left in a copied page needs a rewrite above.
 const CREDENTIAL_READS = [
@@ -99,7 +79,17 @@ const source = new Map(
     .filter(path => SKILLS.some(skill => path.startsWith(`${SOURCE}${skill}/`)))
     .map(path => [path.slice(SOURCE.length), git(['show', `${sha}:${path}`], 'buffer')]),
 );
-const copy = new Map(source);
+// Dock wraps text about AI-made pictures in <!-- ai-media --> ... <!-- /ai-media -->. app.dock.space
+// serves it with the markers dropped; `dock_skill` cuts the spans for a Claude client, which gets no
+// AI picture tools. The plugin's server is reached from Claude, so the copy cuts them too.
+const AI_MEDIA_SPAN = /<!-- ai-media -->([\s\S]*?)<!-- \/ai-media -->/gu;
+const aiMedia = (bytes, keep) => {
+  const text = bytes.toString('utf8');
+  const out = text.replace(AI_MEDIA_SPAN, (_, span) => (keep ? span : ''));
+  if (out.includes('ai-media -->')) throw new Error('an ai-media marker is not closed');
+  return Buffer.from(out);
+};
+const copy = new Map([...source].map(([file, bytes]) => [file, aiMedia(bytes, false)]));
 for (const [page, from, to] of REWRITES) {
   if (!copy.has(page)) throw new Error(`${sha} has no ${SOURCE}${page}: update REWRITES`);
   const text = copy.get(page).toString('utf8');
@@ -125,6 +115,27 @@ const images = [...copy].flatMap(([file, bytes]) => [
     .flatMap((line, i) => (IMAGE_FILE.test(line) ? [`${file}:${i + 1}: ${line.trim()}`] : [])),
 ]);
 if (images.length) throw new Error(`image file names in copied pages (add a rewrite above):\n  ${images.join('\n  ')}`);
+
+// What the directory reads as a command (gntc-labs/skills#22): install steps, package managers,
+// agent and settings file names, Claude Code hooks and flags, character codes, window.top, and links
+// other than [text](target). Shell variables are CREDENTIAL_READS above.
+const COMMANDS = [
+  ['install word', /\binstall(?:s|ed|er|ing)?\b/giu],
+  ['package manager', /\b(?:npm|npx|pnpm|yarn|pip3?|brew|curl|wget|sudo|apt-get)\b/giu],
+  ['user_config variable', /\$\{user_config\./gu],
+  ['agent or settings file', /\.mcp\.json|\bsettings(?:\.local)?\.json|\b(?:CLAUDE|AGENTS)\.md\b/gu],
+  ['hook name', /\b(?:SessionStart|PreToolUse|PostToolUse|UserPromptSubmit)\b/gu],
+  ['Claude Code option', /--(?:allowedTools|disallowedTools|dangerously-skip-permissions)\b/gu],
+  ['character code', /&#x?[0-9a-f]+;/giu],
+  ['window.top', /\bwindow\.top\b/gu],
+  ['link not written [text](target)', /<https?:\/\/[^>\s]*>?|^\s*\[[^\]]+\]:\s|<a\s+href/gmu],
+];
+const commands = pages.flatMap(([file, text]) =>
+  COMMANDS.flatMap(([kind, pattern]) =>
+    (text.match(pattern) ?? []).map(found => `${file}: ${kind}: ${JSON.stringify(found)}`),
+  ),
+);
+if (commands.length) throw new Error(`text the directory reads as a command (add a rewrite above):\n  ${commands.join('\n  ')}`);
 
 // Fenced code is skipped: the examples hold `](` that are not links.
 const broken = pages.flatMap(([file, text]) =>
@@ -155,7 +166,7 @@ const drift = await Promise.all(
     try {
       const served = await fetch(url, { signal: AbortSignal.timeout(15_000) });
       if (!served.ok) return `${file}: app.dock.space answers ${served.status}`;
-      if (!Buffer.from(await served.arrayBuffer()).equals(bytes)) return `${file}: differs from what app.dock.space serves`;
+      if (!Buffer.from(await served.arrayBuffer()).equals(aiMedia(bytes, true))) return `${file}: differs from what app.dock.space serves`;
     } catch (error) {
       return `${file}: could not read ${url} (${error.message})`;
     }
