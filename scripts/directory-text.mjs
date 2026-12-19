@@ -91,12 +91,11 @@ export function textHits(text) {
   ];
 }
 
-/** Every rule a plugin folder breaks, as `<file>: <reason>` strings. */
 // Setup steps in plain words in a plugin's README: dock-space 0.1.8 was refused for "install steps in
 // plain words" with no install word left (gntc-labs/skills#26). vibehost 0.4.1 passed with the same
 // sentences, so its hits are printed and do not fail the run.
 export const SETUP_STEPS = [
-  ['setup step', /\bhow to (?:add|install|set up|enable|connect)\b|\brun `\/[\w-]+`|\bin (?:Claude Code|Codex),? run\b/giu],
+  ['setup step', /\bhow to (?:add|install|set up|enable|connect|sign in)\b|\b(?:run|type) `?\/[\w-]+|\bin (?:Claude Code|Codex),? run\b/giu],
 ];
 const SETUP_REPORT_ONLY = new Set(['vibehost']);
 
@@ -108,6 +107,7 @@ export function setupSteps(folder) {
     : [];
 }
 
+/** Every rule a plugin folder breaks, as `<file>: <reason>` strings. */
 export function scanPlugin(folder) {
   const files = [];
   const walk = dir => {
