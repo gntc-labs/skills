@@ -39,7 +39,7 @@ Load before hand-over on any deck that is not 快速 / Quick.
    A deck whose style makes errors on purpose accepts
    them by the objects they name (`sl1:off-slide:4`); [`dock-slides-visual/verbs-and-checks`](../../dock-slides-visual/references/verbs-and-checks.md) sets both bars.
 5. Hand over. The first line is the deck's `webUrl` (in the `dock_slides_create` and
-   `dock_slides_export` answers): the link the user opens, never a file link, a bare id or a
+   `dock_slides_export` answers): the link the user opens, never the export's file link, a bare id or a
    URL you built. When an answer has no `webUrl`, give the id and path and say there is no link.
    A deck in the private section opens for the user alone; for a link to give others, say they
    turn on sharing with Dock's Share button, which you cannot. Then the deck's id and where it lives, which numbers are

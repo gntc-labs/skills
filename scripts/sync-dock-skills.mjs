@@ -295,7 +295,7 @@ const REWRITES = [
   // command option (no rule in directory-text.mjs covers that one).
   ['dock-slides-visual/references/dock-originals.md', 'with `-nofade` the', 'with a `<curve>-nofade` option the'],
   ['dock-slides-visual/references/dock-originals.md', 'Download as Keynote keeps both.', 'A Keynote export keeps both.'],
-  ['dock-slides/references/check.md', 'never a `downloadUrl`,', 'never a file link,'],
+  ['dock-slides/references/check.md', 'never a `downloadUrl`,', "never the export's file link,"],
   [
     'dock-slides/references/check.md',
     'otherwise it gives a `downloadUrl` that needs the same Dock credential.',
