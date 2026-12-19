@@ -83,8 +83,7 @@ them together, eight per call ([`dock-slides/check`](../dock-slides/references/c
   their picture fills, which the script sends bare, up to 20 a call. A slide of styled
   cards is about four applies and one script sends at most 40: about ten such slides, more with every
   slide added first. Past that the refusal says how to split. Build or fix one slide with ONE `dock_slides_apply` call,
-  `execution:"atomic"` (one commit, about a second). A generated .pptx (section 2.1) only saves
-  calls, for many repeated pages.
+  `execution:"atomic"` (one commit, about a second).
 - **One op per element.** A shape, text box or line with its fill (solid, gradient, alpha),
   outline, glow, shadow and styled paragraphs (text glow / shadow too) is ONE `DrawShape` /
   `DrawLine` op; a picture with its crop, opacity, rounded or preset frame, border, glow and shadow

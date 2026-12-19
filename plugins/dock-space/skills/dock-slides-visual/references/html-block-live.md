@@ -24,8 +24,8 @@ before you write the page.
 
 **The Fallback.** Dock's own render draws the page at rest, every finite animation run to its end;
 Play opens a CSS or Web Animations entrance on its own first frame ([`dock-slides-visual/html-block`](html-block.md)).
-Write a picture of the page as the block's `png` when a script draws its first frame, as a simulation
-does. Shoot the frame the live page starts on, at the block's size in CSS px (4/3 px per point:
+When a script draws its first frame, as a simulation does, and you can render the page to a PNG, write
+that picture as the block's `png`; otherwise name the slide in the handover. Shoot the frame the live page starts on, at the block's size in CSS px (4/3 px per point:
 1280×720 for a full slide) and device scale 2, as a PNG under 3 MiB; PowerPoint, thumbnails, print and
 exports then show that frame. A `#still` hash the page reads to hold its clock at 0 makes that frame
 the same every time (the example below).
@@ -94,6 +94,6 @@ requestAnimationFrame(frame);
 </script></body></html>
 ```
 
-Insert it on `sl1` with the full-slide box. A picture of the page opened at `#still`, 1280×720 CSS px
+Send it as `InsertHtmlBlock`'s `html` on `sl1` with the full-slide box. A picture of the page opened at `#still`, 1280×720 CSS px
 at device scale 2, goes in as the block's `png`; without one the block shows its placeholder until an
 editor with the deck open renders it. Check the Fallback with `dock_slides_render`.

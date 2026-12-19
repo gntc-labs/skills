@@ -1,6 +1,6 @@
 # A bespoke Polished deck
 
-Load when Dock's instructions name [`dock-slides-visual/bespoke`](bespoke.md) for a 精緻 / Polished deck. It replaces
+Load when Dock's instructions name `dock-slides-visual/bespoke` for a 精緻 / Polished deck. It replaces
 the art direction of [`dock-slides/plan`](../../dock-slides/references/plan.md) and the kit at the end of `dock-slides-visual` section 4 for
 this deck; the rest of `dock-slides` (numbers, writing, rubric, traps) still holds. No template: the
 deck is designed from its subject. Test every slide against three questions: cover the text, is the subject still recognisable?

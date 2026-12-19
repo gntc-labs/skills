@@ -29,7 +29,8 @@ only when asked, and say so. Search for or generate a picture only for a slide n
 **A PDF's pictures.** `dock_pdf_extract_images` with `{id}` lists them; with `images: [{page, index}]`
 it stores each as an asset: `DrawImage`'s `image` is
 `dock-asset://<asset.id>`. A diagram drawn as vectors is not listed:
-crop it from a page render and hand it over as [`dock-slides-visual/assets`](../../dock-slides-visual/references/assets.md) path B says.
+crop it from a page render and hand it over as [`dock-slides-visual/assets`](../../dock-slides-visual/references/assets.md) path B says, or,
+with no way to make the PNG, leave a labelled frame and say so in the handover.
 `inForms` counts, per page, pictures inside form XObjects, which the tool cannot store: crop the ones
 that matter, and name in your reply the pages whose pictures you left behind. `shadow: true` is
 a guess: see it (extract it or the render); keep it if it shows artwork or text or you

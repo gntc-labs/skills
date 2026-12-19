@@ -79,7 +79,7 @@ make the band solid and let layout do the masking.
 **Retro CRT (amber phosphor).** One hue in four values: `#FFB000`, hot `#FFD36B`, dim `#B07A12`, faint
 `#5C3F0A` on ink `#140C02`; glow colour `FF9A00`. Theme fonts IBM Plex Mono + Noto Sans TC (3.4).
 Cover 76 bold, focal number 200, head 34, prompt 15, chrome 12. Scanlines, vignette and noise live
-in a full-slide background picture (path A or B), with glow on every large text and solid shape.
+in a full-slide background picture (path B), with glow on every large text and solid shape.
 `> command` prompt lines, a `C:\ISLAND\2027>` status bar, inverse-video selection bars, a trailing
 `▌` written as a character. Motion: transition fade `thruBlk` 300–400; chrome splitIn 450 ms;
 the signature move is a prompt line typed by a wipe from left. Use `>` for bullets.
@@ -99,5 +99,5 @@ signature moment by `morphChart`.
 `#A7F070`, `#FFCD75`, `#EF7D57`, `#B13E53`. IBM Plex Mono (latin) + Noto Sans TC (`eafont`): title 34
 bold, label 13 spc 2, HUD 12. Stepped-corner dialog boxes as three custGeom layers (hard shadow +6 pt,
 border, fill), HP bars, a dotted HUD rule as one custGeom, `▶` / `▼` cursors; illustrations as
-nearest-neighbour upscaled PNGs (path A or B). Motion: transition checker 600–700; dialog boxes enter by checkerboard
+nearest-neighbour upscaled PNGs (path B). Motion: transition checker 600–700; dialog boxes enter by checkerboard
 400–500; the signature move is a dialog whose lines `appear` with 100–250 ms delays.

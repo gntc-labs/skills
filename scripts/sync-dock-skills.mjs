@@ -91,7 +91,11 @@ const REWRITES = [
       '`dock_asset_upload`ed; pass the `asset_…` id it returns. ',
     '',
   ],
-  ['dock-slides/references/sources.md', '`dock-slides-visual/assets` path A says', '`dock-slides-visual/assets` path B says'],
+  [
+    'dock-slides/references/sources.md',
+    '`dock-slides-visual/assets` path A says.',
+    '`dock-slides-visual/assets` path B says, or,\nwith no way to make the PNG, leave a labelled frame and say so in the handover.',
+  ],
   ['dock-slides/references/link.md', 'the nearest installed face', 'the nearest face the deck can use'],
   // Dock's in-app agent hands web research to `subagent__spawn`, which the directory reads as a step
   // that starts another agent. A Claude client has no such tool and takes the page's "missing" branch,
@@ -116,7 +120,11 @@ const REWRITES = [
     "an HTML block's page, or a slide drafted in HTML and converted.",
     "an HTML block's page.",
   ],
-  ['dock-slides-visual/SKILL.md', 'calls, for a sandbox agent or many repeated pages.', 'calls, for many repeated pages.'],
+  [
+    'dock-slides-visual/SKILL.md',
+    ' A generated .pptx (section 2.1) only saves\n  calls, for a sandbox agent or many repeated pages.',
+    '',
+  ],
   // The Claude plugin directory holds a skill page that names a remote host and reads a credential
   // (MCP_FORWARDS_CREDENTIAL_ENV). It takes "op" then "read" (across punctuation and line breaks) for
   // the 1Password CLI.
@@ -174,15 +182,19 @@ const REWRITES = [
   [
     'dock-slides-visual/references/html-block.md',
     'photograph the page yourself and pass `--render` (',
-    "write a picture of it as the block's `png` (",
+    "write it as the block's `png` if you can render the page to a PNG (",
   ],
   ['dock-slides-visual/references/html-block.md', "the author's `--render` included", "the author's own `png` included"],
   [
     'dock-slides-visual/references/html-block.md',
     '**Pass the first frame as `--render`**',
-    "**Write the first frame as the block's `png`**",
+    "**Write the first frame as the block's `png`**, if you can render the page to a PNG,",
   ],
-  ['dock-slides-visual/references/html-block.md', 'its first frame passed as `--render`.', "its first frame written as the block's `png`."],
+  [
+    'dock-slides-visual/references/html-block.md',
+    'its first frame passed as `--render`.',
+    "its first frame written as the block's `png`, or the slide named in the handover.",
+  ],
   [
     'dock-slides-visual/references/html-block.md',
     span('- **Draft in HTML, then convert:** a slide', 'say so in the handover.\n'),
@@ -207,8 +219,8 @@ const REWRITES = [
   [
     'dock-slides-visual/references/html-block-live.md',
     span('Photograph the page yourself and pass it as `--render`', '(#27038).'),
-    "Write a picture of the page as the block's `png` when a script draws its first frame, as a simulation\n" +
-      'does.',
+    "When a script draws its first frame, as a simulation does, and you can render the page to a PNG, write\n" +
+      "that picture as the block's `png`; otherwise name the slide in the handover.",
   ],
   [
     'dock-slides-visual/references/html-block-live.md',
@@ -253,7 +265,7 @@ const REWRITES = [
       '</script></body></html>',
       '```',
       '',
-      "Insert it on `sl1` with the full-slide box. A picture of the page opened at `#still`, 1280×720 CSS px",
+      "Send it as `InsertHtmlBlock`'s `html` on `sl1` with the full-slide box. A picture of the page opened at `#still`, 1280×720 CSS px",
       "at device scale 2, goes in as the block's `png`; without one the block shows its placeholder until an",
       'editor with the deck open renders it. Check the Fallback with `dock_slides_render`.',
       '',
@@ -277,18 +289,20 @@ const REWRITES = [
       'the shapes, paths and text boxes its SVG draws. No tool on this MCP server splits one.\n',
   ],
   ['dock-slides-visual/references/style-packs.md', 'CLI/server PPTX export', 'server PPTX export'],
+  ['dock-slides-visual/references/style-packs.md', '(path A or B)', '(path B)'],
 ];
 
 // Text that sends the agent somewhere besides the declared MCP server. A copied
 // page or the plugin README that holds any of it stops the sync: add a rewrite above.
 const OUTSIDE_PATHS = [
   ['`dock_skill` (modules from the server)', /\bdock_skill\b/gu],
-  ['CDN', /\b(?:unpkg|jsdelivr)\b/giu],
+  ['CDN', /\b(?:unpkg|jsdelivr|cdnjs|esm\.sh|skypack)\b/giu],
+  ['URL outside Dock', /https?:\/\/(?!(?:app\.)?dock\.space\b|github\.com\/gntc-labs\/)[a-z0-9]/giu],
   ['PyPI or python-pptx', /\bpypi\b|\bpython-pptx\b/giu],
-  ['EntryDesk sandbox', /ed:\/\/|\bsandbox__|EntryDesk(?:['’]s)? (?:code )?sandbox/gu],
+  ['EntryDesk sandbox', /ed:\/\/|\bsandbox__|\bsandbox agent\b|EntryDesk(?:['’]s)? (?:[a-z]+ )?sandbox/gu],
   ['local browser', /\bheadless\b|\bswiftshader\b/giu],
-  ['local browser', /\bChrom(?:e|ium)\b/gu],
-  ['`dock` command line', /\bdock\s+(?:slides|file|mcp|login)\b|\bCLI\b|--render\b|\bstdio\b|\bhtml_path\b/gu],
+  ['local browser', /\bChrom(?:e|ium)\b|\bEdge\b|\bDOCK_CHROME\b/gu],
+  ['`dock` command line', /`dock\s+[a-z]|\bdock\s+(?:slides|file|mcp|login|auth|api)\b|\bCLI\b|--render\b|\bstdio\b|\bhtml_path\b/gu],
 ];
 const sha = git(['rev-parse', '--verify', `${ref}^{commit}`]).trim();
 const source = new Map(
@@ -328,6 +342,7 @@ for (const [file, bytes] of copy) {
       : part.replace(MODULE_NAME, (name, skill, module) => {
           const target = `${skill}/references/${module}.md`;
           if (!copy.has(target)) throw new Error(`${file} names ${name}, which is no copied module`);
+          if (target === file) return name;
           return `[${name}](${posix.relative(posix.dirname(file), target)})`;
         }),
   );

@@ -83,7 +83,7 @@ animation and transition is run to its end first. So:
   render took it: start and end each cycle on the same frame, one worth printing;
 - what a script draws (a canvas, `requestAnimationFrame`) is photographed wherever it has reached.
 
-To show another frame, write a picture of it as the block's `png` ([`dock-slides-visual/html-block-live`](html-block-live.md)).
+To show another frame, write it as the block's `png` if you can render the page to a PNG ([`dock-slides-visual/html-block-live`](html-block-live.md)).
 
 ## The hand-off from the Fallback to the live page
 
@@ -109,7 +109,7 @@ paint (or 1.5 s later for a page with nothing to paint, such as WebGL only). Eve
 
 - **Keep Dock's render (the finished frame)** for a page that builds in with CSS or the Web Animations
   API: Play opens it on its first frame, and PowerPoint, thumbnails, print and exports show it built.
-- **Write the first frame as the block's `png`** when a script draws the entrance (a canvas or
+- **Write the first frame as the block's `png`**, if you can render the page to a PNG, when a script draws the entrance (a canvas or
   `requestAnimationFrame` simulation at t = 0), the way the example in [`dock-slides-visual/html-block-live`](html-block-live.md) does. Play keeps that
   picture for such a page. The cost: PowerPoint, thumbnails, print and every export then show that
   first frame, not the finished one.
@@ -139,7 +139,7 @@ state to the next slide: `docs/specs/html-block-switch-state.md` in Dcard/Dock.
 - [ ] Every font the page names is embedded as `data:` or bundled.
 - [ ] Layout is in `%`, `vw` / `vh`, flex or grid; or the page carries a viewport tag with its design size.
 - [ ] The frame left after every animation ends is visible (`forwards`, or a visible base style).
-- [ ] An entrance a script draws: its first frame written as the block's `png`. A CSS or Web Animations entrance needs nothing.
+- [ ] An entrance a script draws: its first frame written as the block's `png`, or the slide named in the handover. A CSS or Web Animations entrance needs nothing.
 - [ ] A page that loads or decodes after `load` posts `dock:html-block-ready` after its first real frame.
 
 ## Draft in HTML, then convert (3.10)
