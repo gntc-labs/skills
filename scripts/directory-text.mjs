@@ -9,7 +9,7 @@
 // Exits 1 and lists every hit when a folder breaks a rule. sync-dock-skills.mjs runs the same rules.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, relative } from 'node:path';
+import { basename, extname, join, relative } from 'node:path';
 
 const TEXT_TYPES = new Set(['.md', '.txt', '.json', '.yaml', '.yml']);
 const IMAGE_TYPES = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
@@ -92,6 +92,22 @@ export function textHits(text) {
 }
 
 /** Every rule a plugin folder breaks, as `<file>: <reason>` strings. */
+// Setup steps in plain words in a plugin's README: dock-space 0.1.8 was refused for "install steps in
+// plain words" with no install word left (gntc-labs/skills#26). vibehost 0.4.1 passed with the same
+// sentences, so its hits are printed and do not fail the run.
+export const SETUP_STEPS = [
+  ['setup step', /\bhow to (?:add|install|set up|enable|connect)\b|\brun `\/[\w-]+`|\bin (?:Claude Code|Codex),? run\b/giu],
+];
+const SETUP_REPORT_ONLY = new Set(['vibehost']);
+
+/** The README's setup steps in plain words, as `README.md: <kind>: <match>` strings. */
+export function setupSteps(folder) {
+  const readme = join(folder, 'README.md');
+  return statSync(readme, { throwIfNoEntry: false })
+    ? ruleHits(SETUP_STEPS, readFileSync(readme, 'utf8')).map(hit => `README.md: ${hit}`)
+    : [];
+}
+
 export function scanPlugin(folder) {
   const files = [];
   const walk = dir => {
@@ -114,6 +130,7 @@ export function scanPlugin(folder) {
   }
   if (nonImage > NON_IMAGE_LIMIT)
     hits.push(`${(nonImage / 1024).toFixed(1)} KiB of non-image files, over ${NON_IMAGE_LIMIT / 1024} KiB`);
+  if (!SETUP_REPORT_ONLY.has(basename(folder))) hits.push(...setupSteps(folder));
   return hits;
 }
 
@@ -128,6 +145,8 @@ if (import.meta.filename === process.argv[1]) {
     const hits = scanPlugin(folder);
     console.log(hits.length ? `${folder}: ${hits.length} hits\n  ${hits.join('\n  ')}` : `${folder}: clean`);
     failed ||= hits.length > 0;
+    if (SETUP_REPORT_ONLY.has(basename(folder)))
+      for (const hit of setupSteps(folder)) console.log(`  report only (passed the directory): ${hit}`);
   }
   process.exit(failed ? 1 : 0);
 }
