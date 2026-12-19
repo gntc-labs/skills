@@ -6,7 +6,7 @@ render lacks (`EmbedFont`), a picture inside glyphs, or an SVG picture to edit o
 ### 3.9 Charts and diagrams: charts and SmartArt
 
 - A chart and its look are one `dock_slides_upsert_chart` call, with the `style` that
-  `dock-slides/charts` gives.
+  [`dock-slides/charts`](../../dock-slides/references/charts.md) gives.
 - Number formats (`labelNumFmt`, `valAxisNumFmt`) are a closed list: a custom code such as `0.0"%"`
   is refused, so send percentages as fractions (0.488) with `0.0%`. A waterfall's `labelNumFmt` (`EditChartEx`) is its own list: describe that verb.
 - Chart build: a `wipe` on the chart with `trigger:"onClick"`, `SetAnimationDirection 4`, then
@@ -63,20 +63,10 @@ render lacks (`EmbedFont`), a picture inside glyphs, or an SVG picture to edit o
 **An SVG picture** (an SVG file inserted as a picture, or PowerPoint's own) is edited by its SVG, not by a
 render: the deck read with `facets: ["source"]` gives the SVG as text, and `SetSvgPictureSource` on
 `dock_slides_apply` with the slide, the shape, `svg` as base64 of the whole new SVG and that read's
-`asOfSeq` replaces it (CLI: `dock slides svg-picture get` / `set-source --svg <file>`). Leave `png` out:
+`asOfSeq` replaces it. Leave `png` out:
 the edit stage draws the SVG at once, and an editor with the deck open draws the picture thumbnails and
 exports show, which keep a grey placeholder until then. Script, `foreignObject`, event handlers and
 links out of the document are refused, not stripped.
 
-To make an SVG picture editable, split it, as the editor's 拆成圖層 does:
-`dock slides svg-picture split <deck-id> --slide <sl> --shape <id> --json` replaces it, in place, with the
-shapes, paths and text boxes its SVG draws, in one group that keeps its alt text. Like `html-block
-convert` it needs Chrome, Chromium or Edge on the machine: the shapes are compared with the picture there
-before anything is written. It refuses, with nothing written, a flipped, grouped or cropped picture, one
-with an outline, effect, link or lock, and an SVG using a filter other than one blur on a filled ellipse or
-rectangle, masks, clip paths, patterns, embedded images, text with a dashed outline, a faded group whose shapes
-overlap, a marker drawn past its own box, a stylesheet rule beyond type, class and id, or a gradient that
-repeats, reflects, colours a line or text, or is round but stretched or off its shape's centre. Markers become
-shapes grouped with their line; a shape's other gradients become gradient fills; a blur becomes a soft edge; a
-group's opacity fades each shape in it; a text outline becomes the text's own, and `paint-order: stroke` (a halo)
-draws it under the letters. 「Revert this run」 takes it back until the deck is checkpointed past it.
+To make an SVG picture editable, ask for the editor's 拆成圖層: it replaces the picture, in place, with
+the shapes, paths and text boxes its SVG draws. No tool on this MCP server splits one.

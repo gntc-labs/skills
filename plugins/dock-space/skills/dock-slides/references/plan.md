@@ -15,7 +15,7 @@ Genre decides how you write and what you build (a roster is one repeated pattern
 an argument). Unsure which? Pick the one the user's words and any source document point to.
 
 **Art direction.** Before composing, write it down and keep every slide to it, as concrete as a
-`dock-slides-visual/style-packs` pack: a concept in one line, the palette in hex (from the source brand
+[`dock-slides-visual/style-packs`](../../dock-slides-visual/references/style-packs.md) pack: a concept in one line, the palette in hex (from the source brand
 when there is one, else the template's), the type scale (title, body, caption sizes) with at most
 two font families, the grid (margins and columns), one material family, how a picture is treated
 (fit without stretching, a face is never cropped), a motion grammar and one signature move. A named
@@ -24,7 +24,7 @@ colours leaves every slide to the layout. Lock it into the deck's theme
 once, rather than recolouring slide by slide: `SetThemeColorScheme` for the colours and
 `SetMasterThemeFonts` for the fonts, both emitted from `dock_slides_script`.
 Every slide then inherits it. A 精緻 / Polished deck whose instructions
-name `dock-slides-visual/bespoke` takes its art direction from that page instead.
+name [`dock-slides-visual/bespoke`](../../dock-slides-visual/references/bespoke.md) takes its art direction from that page instead.
 
 ## Show the plan
 
@@ -45,7 +45,7 @@ Show the plan in your reply before you create anything:
 - a series of two or more source numbers as a native chart, one alone as its picture;
 - the pictures: which slides carry one and what each shows, judged by what this audience expects to
   see (a beauty or product deck shows texture and product, a news deck its people). Load
-  `dock-slides/pictures` now: a named person, brand, place or event comes from `dock_image_search`. A plan with none names the reason and
+  [`dock-slides/pictures`](pictures.md) now: a named person, brand, place or event comes from `dock_image_search`. A plan with none names the reason and
   what carries the material instead; the effort of making them is not a reason;
 - each file, screenshot, link or page the user handed over, and where it goes: the slide and the
   part of it that slide shows (an example cropped out of a screenshot), or its facts only, with why.

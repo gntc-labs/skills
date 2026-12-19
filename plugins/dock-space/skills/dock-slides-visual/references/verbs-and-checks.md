@@ -45,7 +45,7 @@ read a value back after a write, or lint a deck whose style makes errors on purp
 
 ### Step 3
 
-3. Lint, as `dock-slides/check` runs it (each write's own answer, then one whole-deck lint before
+3. Lint, as [`dock-slides/check`](../../dock-slides/references/check.md) runs it (each write's own answer, then one whole-deck lint before
    handover): fix every finding about text you wrote (overflow of a text box, wrap-risk,
    tiny-text, contrast) and every object that leaves the slide by mistake. The errors this style
    makes on purpose are accepted by the objects they name, once you have looked at them in the

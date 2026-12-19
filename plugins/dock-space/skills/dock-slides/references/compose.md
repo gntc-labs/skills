@@ -19,19 +19,19 @@ Load when you build on layouts or a roster instead of one script: create, layout
 3. **One exemplar, then the rest.** For a repeated pattern (ten members, twelve products, a page per
    region), build ONE slide first, render it, and check it against the rubric on the core page. Only
    when it passes fill the remaining slides from the same pattern, on the same layout. Pages from a TEMPLATE (designed slides, not placeholders) are filled
-   with `dock_slides_fill` (`dock-slides/templates`). Otherwise write the rest with
+   with `dock_slides_fill` ([`dock-slides/templates`](templates.md)). Otherwise write the rest with
    `dock_slides_compose_rows`, or in batches of up to 16 slides per
    `dock_slides_compose` call. This sameness is right for a roster or catalog, where the items
    are the content. Every other deck keeps its art direction and varies its composition: its first
    slide fixes the palette, type and motif, and every later slide is built to its own storyboard
    frame (`dock-slides-visual` section 0). Slide 1 is the one slide rendered alone, to fix the art
-   direction; build all the others, then look at them together (`dock-slides/check`).
+   direction; build all the others, then look at them together ([`dock-slides/check`](check.md)).
 4. `dock_slides_compose` (a multi-slide Build: the core page's script) — write what the slides SAY, all of them in one call (up to 16; new
    slides are made on a named layout). `title`, `subtitle` and `body` go into placeholders; when a
    slide's point is a set of figures, a timeline, steps, a chart, a table or a quote, use `numbers`,
    `timeline`, `steps`, `chart`, `table` or `quote` on a layout whose `guide.family` matches,
    instead of bullets. ONE pattern repeated per row of data (a roster) is
-   `dock_slides_compose_rows`. A picture goes in as `dock-slides/pictures` says.
+   `dock_slides_compose_rows`. A picture goes in as [`dock-slides/pictures`](pictures.md) says.
    A blank deck is born with one slide on a layout that has no placeholders. Write the cover INTO
    it — `{slide: "sl1", layout: "Title Slide", title, subtitle}` puts it on that layout first.
 

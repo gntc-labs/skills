@@ -5,7 +5,7 @@ Load before hand-over on any deck that is not 快速 / Quick.
 1. Read the layout from each write's own answer. `dock_slides_compose`, `dock_slides_compose_rows`,
    `dock_slides_fill`, `dock_slides_arrange`, `dock_slides_upsert_table`, `dock_slides_upsert_chart`
    and `dock_slides_replace_text` lint what they wrote once their read-back
-   holds (`dock-slides/edit`, Answers). Fix every layout error an answer names, sized from its `detail`.
+   holds ([`dock-slides/edit`](edit.md), Answers). Fix every layout error an answer names, sized from its `detail`.
    Call `dock_slides_lint` on those slides (`slides: [...]`) only when the answer could not say:
    `verified` is `false` (fix the write first), a `notObservable` entry starts `layout:`, a
    compose_rows row reads `partial`, or the write went through a tool not listed here, such as
@@ -14,7 +14,7 @@ Load before hand-over on any deck that is not 快速 / Quick.
    same-level headings: one font, size, colour and chip on a slide. Render eight slides per call.
    Then name the **weakest three** slides, each with its reason, and either make each better or
    state why its current form beats the alternatives you tried; render the ones you changed again
-   in one call. Never paste an image link a tool gave (`ed://assets/…`) into your reply: it
+   in one call. Never paste an image link a tool gave into your reply: it
    breaks.
 3. Before handover, ONE whole-deck `dock_slides_lint` (no `slides`). Above 20 slides it
    lints in pages: repeat it with `cursor: next` until no `next` comes
@@ -29,7 +29,7 @@ Load before hand-over on any deck that is not 快速 / Quick.
    `sid_…`, never `sl<n>`. An `anim-*` warning has no
    key: do what its `detail` says, or leave it, and `clean` stays `false`.
 4. `dock_slides_verify` — claims about the finished deck: slide count and order, the titles, a
-   chart's categories and values (not data labels: `dock-slides/charts`), a table's cells,
+   chart's categories and values (not data labels: [`dock-slides/charts`](charts.md)), a table's cells,
    whether two objects will Morph-pair.
    `contains` / `absent` take one string: one `text` check per title. Every slide the plan gave a
    chart holds a native chart; replace bars drawn from shapes with `dock_slides_upsert_chart`.
@@ -37,7 +37,7 @@ Load before hand-over on any deck that is not 快速 / Quick.
    You are done when the whole-deck lint reports no error, you have looked at the rendered slides,
    verify holds, and the motion reads back as its score.
    A deck whose style makes errors on purpose accepts
-   them by the objects they name (`sl1:off-slide:4`); `dock-slides-visual/verbs-and-checks` sets both bars.
+   them by the objects they name (`sl1:off-slide:4`); [`dock-slides-visual/verbs-and-checks`](../../dock-slides-visual/references/verbs-and-checks.md) sets both bars.
 5. Hand over. The first line is the deck's `webUrl` (in the `dock_slides_create` and
    `dock_slides_export` answers): the link the user opens, never a `downloadUrl`, a bare id or a
    URL you built. When an answer has no `webUrl`, give the id and path and say there is no link.

@@ -1,7 +1,7 @@
 # Dock Originals
 
 Load when the deck is presented in Dock and a signature moment (an act break, a reveal or the close) takes one of
-Dock's own transitions. Everyday transitions and the grammar are in `dock-slides-visual/motion`.
+Dock's own transitions. Everyday transitions and the grammar are in [`dock-slides-visual/motion`](motion.md).
 
 ### 3.7 Transitions: Dock Originals
 

@@ -11,8 +11,7 @@ back. A note that starts with **Today** and an issue number describes current be
 is changing; check the issue before you work around it.
 
 **Native first** (`dock-slides`) holds for every recipe here, each built from real text, shapes with
-custom geometry, picture fills, effects, rotation and blend. A block that stays live is section 3.11;
-an HTML draft is converted to native objects (3.10, **Draft in HTML, then convert**).
+custom geometry, picture fills, effects, rotation and blend. A block that stays live is section 3.11.
 
 If your host defers tool schemas, load these in one search:
 `dock_slides_apply`, `dock_slides_script`, `dock_slides_verb_search`, `dock_slides_verb_describe`,
@@ -22,33 +21,33 @@ If your host defers tool schemas, load these in one search:
 
 ## Modules
 
-Load a module with `dock_skill` when its trigger is true. A section number this page lacks (2, 3.1, 3.2,
+Read a module's file when its trigger is true. A section number this page lacks (2, 3.1, 3.2,
 3.6 to 3.8, 3.10, 3.11, 7) names the module that holds it.
 
-- `dock-slides-visual/style-packs`: a named style or mood (拼貼, 撕紙, 動態字, 復古, 像素, 視覺化說明); torn paper,
+- [`dock-slides-visual/style-packs`](references/style-packs.md): a named style or mood (拼貼, 撕紙, 動態字, 復古, 像素, 視覺化說明); torn paper,
   tape, stamps. The five packs of 4; 3.1, 3.2.
-- `dock-slides-visual/motion`: a Morph, transition, entrance or build, and the motion check. 3.6 to 3.8; the
+- [`dock-slides-visual/motion`](references/motion.md): a Morph, transition, entrance or build, and the motion check. 3.6 to 3.8; the
   motion score's rules; verify 5, 6.
-- `dock-slides-visual/dock-originals`: Dock's own transitions at a signature moment. 3.7.
-- `dock-slides-visual/effects-and-diagrams`: a chart's look or build, a SmartArt diagram, `EmbedFont`, a
+- [`dock-slides-visual/dock-originals`](references/dock-originals.md): Dock's own transitions at a signature moment. 3.7.
+- [`dock-slides-visual/effects-and-diagrams`](references/effects-and-diagrams.md): a chart's look or build, a SmartArt diagram, `EmbedFont`, a
   picture inside glyphs, an SVG picture to edit or split. 3.9; 3.10.
-- `dock-slides-visual/html-block`: an HTML block's page, or a slide drafted in HTML and converted.
-- `dock-slides-visual/html-block-live`: a block that stays live. 3.11.
-- `dock-slides-visual/assets`: picture bytes you supply, or a whole .pptx. 2, 2.1.
-- `dock-slides-visual/verbs-and-checks`: finding a verb, a run, cell or series by index, read-back, lint keys.
+- [`dock-slides-visual/html-block`](references/html-block.md): an HTML block's page.
+- [`dock-slides-visual/html-block-live`](references/html-block-live.md): a block that stays live. 3.11.
+- [`dock-slides-visual/assets`](references/assets.md): picture bytes you supply, or a whole .pptx. 2, 2.1.
+- [`dock-slides-visual/verbs-and-checks`](references/verbs-and-checks.md): finding a verb, a run, cell or series by index, read-back, lint keys.
   Verify 1, 3.
-- `dock-slides-visual/new-look`: a new template, theme, style, colours or fonts for a built deck. 7.
-- `dock-slides-visual/bespoke`: named by Dock's instructions for a 精緻 / Polished deck.
+- [`dock-slides-visual/new-look`](references/new-look.md): a new template, theme, style, colours or fonts for a built deck. 7.
+- [`dock-slides-visual/bespoke`](references/bespoke.md): named by Dock's instructions for a 精緻 / Polished deck.
 
 ## 0. Storyboard before the first slide
 
-A deck's look is its art direction (`dock-slides/plan`) plus a sequence of compositions. The art
+A deck's look is its art direction ([`dock-slides/plan`](../dock-slides/references/plan.md)) plus a sequence of compositions. The art
 direction is a pack from section 4 when the user names a style, and your own at the same detail
 when they do not (section 4 ends with a kit to start from); either way it is locked into the theme
 once. The compositions are the storyboard, and they are what makes a deck worth looking at. Write
-the storyboard into the plan (`dock-slides/plan`, each slide's `composition`) before you build
+the storyboard into the plan ([`dock-slides/plan`](../dock-slides/references/plan.md), each slide's `composition`) before you build
 anything. A roster or catalog is the exception: its items are one pattern repeated on one layout
-(`dock-slides/compose`), so it takes the art direction and the motif but no storyboard.
+([`dock-slides/compose`](../dock-slides/references/compose.md)), so it takes the art direction and the motif but no storyboard.
 
 - **A motif** that carries the deck's concept, runs through every slide and changes place: a lime
   rule that crosses the cover, splits two lines on the next slide and becomes the axis of the
@@ -67,13 +66,13 @@ anything. A roster or catalog is the exception: its items are one pattern repeat
 - **A motion score**: the moves between and within slides, written slide by slide before any
   motion is added. Motion in a keynote is spent like emphasis in a sentence: a deck where every
   slide moves has no moment that stands out.
-  Its grammar, signature move, budget, cue, continuity and stillness are in `dock-slides-visual/motion`.
+  Its grammar, signature move, budget, cue, continuity and stillness are in [`dock-slides-visual/motion`](references/motion.md).
 
 The storyboard is done when, read top to bottom, slide N never predicts slide N+1's composition,
 every slide names the one thing that reads first, and every animation in the motion score answers
 "what does it reveal, on which line". Build slide 1 to its frame and render it once, alone, against
 the style: it fixes the art direction. Then build every later slide to its own frame and render
-them together, eight per call (`dock-slides/check`).
+them together, eight per call ([`dock-slides/check`](../dock-slides/references/check.md)).
 
 ## 1. How every verb is sent
 
@@ -85,7 +84,7 @@ them together, eight per call (`dock-slides/check`).
   cards is about four applies and one script sends at most 40: about ten such slides, more with every
   slide added first. Past that the refusal says how to split. Build or fix one slide with ONE `dock_slides_apply` call,
   `execution:"atomic"` (one commit, about a second). A generated .pptx (section 2.1) only saves
-  calls, for a sandbox agent or many repeated pages.
+  calls, for many repeated pages.
 - **One op per element.** A shape, text box or line with its fill (solid, gradient, alpha),
   outline, glow, shadow and styled paragraphs (text glow / shadow too) is ONE `DrawShape` /
   `DrawLine` op; a picture with its crop, opacity, rounded or preset frame, border, glow and shadow
@@ -143,7 +142,7 @@ them together, eight per call (`dock-slides/check`).
   }
   ```
 
-- Find a verb, read a value back, date a run or cell by `asOfSeq`: `dock-slides-visual/verbs-and-checks`.
+- Find a verb, read a value back, date a run or cell by `asOfSeq`: [`dock-slides-visual/verbs-and-checks`](references/verbs-and-checks.md).
 - Send every verb on this page through `dock_slides_apply` (`ops`, `execution`, `idempotency_key`,
   `summary`), or emit it from a script. One apply call carries one slide or a small edit: up to 100
   ops atomic once `DrawStyled` rows are expanded, 20 resumable. Creates, solid and gradient
@@ -158,10 +157,10 @@ them together, eight per call (`dock-slides/check`).
   `slide` field takes `"@<index>"`, and so does the `shape` field of most verbs, in a script (`SetCustGeom`,
   picture fills and names included) and in an apply. Where a field cannot (a verb
   that creates a shape itself, such as `DupShape`, or one like `SetFont`), the refusal names the field:
-  send that op in a later call, by the number dock_slides_get prints. Effect refs: `dock-slides-visual/motion`.
+  send that op in a later call, by the number dock_slides_get prints. Effect refs: [`dock-slides-visual/motion`](references/motion.md).
   Read `dock_slides_get {geometry:"boxes"}` only to address shapes an EARLIER call made, and map their
   `{#n}` ids in creation order (on a blank slide of a new deck they run 2, 3, 4…). The `sid_…` handle
-  a create returns is not an edit id, except for the four SmartArt verbs the diagram bullet of `dock-slides-visual/effects-and-diagrams` names.
+  a create returns is not an edit id, except for the four SmartArt verbs the diagram bullet of [`dock-slides-visual/effects-and-diagrams`](references/effects-and-diagrams.md) names.
 - New slides: `AddSlideWithLayout {slide:"end", layoutRef}` with the Blank layout's `stableRef` from
   `dock_slides_layouts` gives an empty slide, and `AddSlideOnLayout {slide:"end"}` gives empty
   placeholders; both render blank. A second `"end"` in one call means the slide the first one added,
@@ -195,11 +194,11 @@ them together, eight per call (`dock-slides/check`).
   The CJK slots are `majorEa` / `minorEa`. Text you never `SetFont` keeps following the theme.
   `major` / `minor` draw every Latin letter: for slides in a language other than Chinese, Japanese or
   Korean put a Latin face there (Noto Sans, Gelasio, IBM Plex Mono) and the CJK face in the CJK slots only.
-- **Faces the server render draws:** the list is the `dock-slides/type` module, pixel faces
+- **Faces the server render draws:** the list is the [`dock-slides/type`](../dock-slides/references/type.md) module, pixel faces
   (VT323, Press Start 2P, DotGothic16) included, and it holds when a run names a face on its own too. Render one
   test line beside a made-up name before you build on a face that list does not name; a face the render lacks goes
   in with `EmbedFont` (3.10).
-- **Heavy CJK, and bold on a one-weight face:** `dock-slides/type`.
+- **Heavy CJK, and bold on a one-weight face:** [`dock-slides/type`](../dock-slides/references/type.md).
 - **Giant type:** 300–620 pt, `spc -5`, `wrap none`, boxes allowed to bleed off the slide. For a
   glyph top at `top`, place the box at `y = top − 0.08·size` for CJK and `top − 0.23·size` for
   numerals. A rotated word: `SetRot 90` on a box sized about 640 × 1.2·size, centred.
@@ -214,7 +213,7 @@ on it. Read it back as the slide's `background.kind`, not as an item.
 
 ### 3.9 Charts and diagrams
 
-Charts and SmartArt diagrams: `dock-slides-visual/effects-and-diagrams`.
+Charts and SmartArt diagrams: [`dock-slides-visual/effects-and-diagrams`](references/effects-and-diagrams.md).
 
 - Many small blocks (pixel art, LED bars, progress cells, a dotted rule) are ONE custGeom with many
   `M…Z` subpaths. A smooth curve is custGeom with `C` segments, `SetShapeFill "none"` and a
@@ -224,15 +223,15 @@ Charts and SmartArt diagrams: `dock-slides-visual/effects-and-diagrams`.
 
 In a presented deck body text stays at 16 pt or more and labels at 12 pt or more on every card and footer: when text does not fit, make the card larger or say less, keeping the size.
 
-The five packs (Collage, Kinetic, Retro CRT, Board explainer, Pixel): `dock-slides-visual/style-packs`.
+The five packs (Collage, Kinetic, Retro CRT, Board explainer, Pixel): [`dock-slides-visual/style-packs`](references/style-packs.md).
 
 **Your own art direction.** With no named style, write one from the brand and the argument to the
-same detail as a pack of `dock-slides-visual/style-packs`. Where nothing better comes to mind, start from this kit; a better idea
+same detail as a pack of [`dock-slides-visual/style-packs`](references/style-packs.md). Where nothing better comes to mind, start from this kit; a better idea
 replaces any line of it once the plan says why. A 精緻 / Polished deck whose instructions name
-`dock-slides-visual/bespoke` never starts from it: that page designs the deck from its subject.
+[`dock-slides-visual/bespoke`](references/bespoke.md) never starts from it: that page designs the deck from its subject.
 
 - Background: a gradient (3.5) on most slides, `type=radial` on an inversion slide.
-- Cards and bands: `DrawShape` with a two-stop gradient and the soft shadow of 3.1 (`dock-slides-visual/style-packs`).
+- Cards and bands: `DrawShape` with a two-stop gradient and the soft shadow of 3.1 ([`dock-slides-visual/style-packs`](references/style-packs.md)).
 - An overlay on a picture or colour field: alpha 70–85.
 - Display type and big numbers: a text gradient (`SetTextRangeFill`) or the hard shadow of 3.3.
 - Pictures from `dock_image_search` for named subjects,
@@ -268,9 +267,9 @@ outside that set, and glow leaves lint an `overflow` it cannot accept (section 6
 
 ## 6. Verify
 
-1. Read back after each write batch (`dock-slides-visual/verbs-and-checks`).
+1. Read back after each write batch ([`dock-slides-visual/verbs-and-checks`](references/verbs-and-checks.md)).
 2. `dock_slides_render` the slides you built, up to 8 in one call, and look at each against
    dock-slides's rubric plus one question: does it look like the style asked for?
-3. Lint, accepting the errors a style makes on purpose (`dock-slides-visual/verbs-and-checks`).
+3. Lint, accepting the errors a style makes on purpose ([`dock-slides-visual/verbs-and-checks`](references/verbs-and-checks.md)).
 4. `dock_slides_verify` for slide count, titles and Morph pairs, at most 50 checks a call.
-5. Export check, 6. motion check: `dock-slides-visual/motion`.
+5. Export check, 6. motion check: [`dock-slides-visual/motion`](references/motion.md).

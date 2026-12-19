@@ -6,11 +6,10 @@ Write a deck's words with tools that write many things at once: `dock_slides_com
 `dock_slides_fill`, `dock_slides_replace_text`,
 `dock_slides_manage`, `dock_slides_arrange` to move (a group whole), align, distribute, group, ungroup or restack objects,
 and `dock_slides_add_flowchart`. Later changes (a
-font size, a position, a colour, a single word, a picture: `dock-slides/pictures`) are ops you `emit` from
-ONE `dock_slides_script` for every slide (CLI: `dock slides apply <deck-id>`, `ops`/`execution`/`summary`
-as flags or in `--args`; a missing `idempotency_key` is minted, printed on stderr). At most 100 ops a
+font size, a position, a colour, a single word, a picture: [`dock-slides/pictures`](pictures.md)) are ops you `emit` from
+ONE `dock_slides_script` for every slide. At most 100 ops a
 call: split a larger edit by slide, each its own atomic call. An op that names a slide, a run, a table cell or a chart series by its number takes the
-`asOfSeq` of the read that number came from, beside `script` (CLI: `--as-of-seq`). Never type a slide's words shape
+`asOfSeq` of the read that number came from, beside `script`. Never type a slide's words shape
 by shape (`SetText` per box).
 
 Slide background: `SetSlideBg` (a colour) or `SetSlideBgFill` (gradient, picture, pattern), never
@@ -21,7 +20,7 @@ with its children; `SetGroupBox` resizes it.
 and colours (`dock_slides_read`, `facets:["text"]`) and use them; recolour a chart
 (`dock_slides_upsert_chart` `style`) and a table (`SetTableCell`).
 
-A chart's numbers or data labels in a deck that exists change as `dock-slides/charts` says.
+A chart's numbers or data labels in a deck that exists change as [`dock-slides/charts`](charts.md) says.
 
 A longer text in a card's box with no `autofit` `norm`:
 send `SetBodyPr` `attr: "autofit"`, `val: "norm"` in the same write as the text. The grown text

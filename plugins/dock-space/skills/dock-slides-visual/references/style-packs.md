@@ -44,7 +44,7 @@ its `DrawShape` instead of steps 3, 4 and 6.
   dark glyphs and lets tape and halftone pictures sit into the paper. Refused on groups, connectors,
   tables and charts.
   **Today (#23049):** the editor and the server render composite it; Play, video export and the
-  CLI/server PPTX export draw it normal. Build any effect that must survive Play from solid shapes.
+  server PPTX export draw it normal. Build any effect that must survive Play from solid shapes.
 - **Picture opacity:** `SetPicAlpha {opacity:55..85}` on a picture (halftone dots, a coffee ring).
 - **Picture corrections:** `SetImageAdjust {spec:"bright=20,contrast=30"}` through `dock_slides_apply`
   (resumable). Send the spec alone and leave out `imgB64` and `origB64`: the room bakes the picture
@@ -52,7 +52,7 @@ its `DrawShape` instead of steps 3, 4 and 6.
 
 ## 4. Style packs
 
-When the user names a style, pick its pack, write it into the art direction (`dock-slides/plan`),
+When the user names a style, pick its pack, write it into the art direction ([`dock-slides/plan`](../../dock-slides/references/plan.md)),
 and keep every slide to it. A pack's motion line fills in the motion score (section 0): its transition and entrance verb are the
 grammar, and its signature move is the exception that grammar allows. The budget still picks
 which slides build: an entrance a pack names plays on those slides only.

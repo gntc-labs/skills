@@ -1,10 +1,9 @@
 # What an HTML block's page can do
 
-Load before you write or change the HTML inside a block: `InsertHtmlBlock`, `SetHtmlBlockSource`,
-`dock_slides_edit_html_block`, `dock slides html-block insert` or `set-source`. `dock-slides-visual/html-block-live`
+Load before you write or change the HTML inside a block: `InsertHtmlBlock`, `SetHtmlBlockSource`
+or `dock_slides_edit_html_block`. [`dock-slides-visual/html-block-live`](html-block-live.md)
 covers bundling, the Fallback photo and placement; this page covers what the page
-itself can do, and how Dock sizes it and shows it. It ends with drafting a slide in HTML and
-converting it to native objects (3.10).
+itself can do, and how Dock sizes it and shows it.
 
 ## The frame has no network
 
@@ -21,14 +20,11 @@ The page runs in a frame sandboxed to `allow-scripts` (no `allow-same-origin`), 
 
 A web page's habits fail with no error on the slide: an `https://` logo draws nothing, a Google Fonts
 `<link>` leaves the fallback font, and a `fetch` rejects. The violation goes only to the frame's own
-console. Only a route that draws the Fallback on your machine shows you that console:
-`dock slides html-block insert` and `set-source` print it, and `dock_slides_edit_html_block` with
-`html_path` over stdio returns it as `console`. A page sent as base64 `html` gets the commit and a
+console. A page sent as base64 `html`, the only way through Dock's remote MCP, gets the commit and a
 placeholder Fallback, with no console. So:
 
-- put a picture in the page as a `data:` URL, or as a file the insert bundles (`dock-slides-visual/html-block-live`):
-  a bundled file is served to the page as `blob:`, and over remote MCP it is an `AddHtmlBlockAsset`
-  the page names `dock-media:<id>`;
+- put a picture in the page as a `data:` URL, or as a bundled file: an `AddHtmlBlockAsset`
+  the page names `dock-media:<id>` ([`dock-slides-visual/html-block-live`](html-block-live.md)), served to it as `blob:`;
 - write the data into the page or a bundled JSON file; nothing is fetched when the slide plays;
 - embed a font as `data:` or bundle its file: a family named with neither draws only where the
   viewer's machine has it.
@@ -43,7 +39,7 @@ under the policy. The page's HTML can be at most 256 KiB. Each bundled file can 
 A box is written in points; the page lays out in a viewport of that box at 4/3 CSS px per point.
 A 960×540 pt box is a 1280×720 px viewport, and a 700×330 pt box is 933×440 px. The box can be dragged
 to another size later, so lay the page out in `%`, `vw` / `vh`, flex and grid, and size strokes and
-points from `innerHeight` (`dock-slides-visual/html-block-live`). Read `innerWidth` / `innerHeight` when you draw, or attach the
+points from `innerHeight` ([`dock-slides-visual/html-block-live`](html-block-live.md)). Read `innerWidth` / `innerHeight` when you draw, or attach the
 `resize` listener (or a `ResizeObserver`) before any `await`: a canvas sized once at start keeps that
 size if the viewport changes while WebGL or WebGPU sets up.
 
@@ -75,8 +71,7 @@ tag with its design size, or the `off` tag.
 ## What every still picture shows
 
 The server render, thumbnails, the filmstrip, print, exports and PowerPoint show the block's Fallback
-picture, never the page. Dock's own render of it, from `dock slides html-block insert`, `set-source`,
-`html_path` over stdio or the editor after an edit, draws the page **at rest**: every finite CSS
+picture, never the page. Dock's own render of it, from the editor after an edit, draws the page **at rest**: every finite CSS
 animation and transition is run to its end first. So:
 
 - the picture shows each entrance finished, which is right for a page that builds in;
@@ -88,7 +83,7 @@ animation and transition is run to its end first. So:
   render took it: start and end each cycle on the same frame, one worth printing;
 - what a script draws (a canvas, `requestAnimationFrame`) is photographed wherever it has reached.
 
-To show another frame, photograph the page yourself and pass `--render` (`dock-slides-visual/html-block-live`).
+To show another frame, write a picture of it as the block's `png` ([`dock-slides-visual/html-block-live`](html-block-live.md)).
 
 ## The hand-off from the Fallback to the live page
 
@@ -98,7 +93,7 @@ Until the live page is ready, something else stands in its box:
 - **Play and the reading view** draw the page's **first frame**: Play loads the page in the background,
   holds every finite CSS animation, transition and Web Animation at its start, and photographs it. The
   slide's transition, cut kinds (comb, checker) included, and the block's own entrance carry that
-  picture. These draw the Fallback instead, the author's `--render` included:
+  picture. These draw the Fallback instead, the author's own `png` included:
   - a page with none of those animations;
   - a page that draws with script at all (`requestAnimationFrame`, `setInterval`, a timer that sets
     another, more than two timers) or holds a `<canvas>`, video, audio or embedded frame, whose
@@ -114,8 +109,8 @@ paint (or 1.5 s later for a page with nothing to paint, such as WebGL only). Eve
 
 - **Keep Dock's render (the finished frame)** for a page that builds in with CSS or the Web Animations
   API: Play opens it on its first frame, and PowerPoint, thumbnails, print and exports show it built.
-- **Pass the first frame as `--render`** when a script draws the entrance (a canvas or
-  `requestAnimationFrame` simulation at t = 0), the way the example in `dock-slides-visual/html-block-live` does. Play keeps that
+- **Write the first frame as the block's `png`** when a script draws the entrance (a canvas or
+  `requestAnimationFrame` simulation at t = 0), the way the example in [`dock-slides-visual/html-block-live`](html-block-live.md) does. Play keeps that
   picture for such a page. The cost: PowerPoint, thumbnails, print and every export then show that
   first frame, not the finished one.
 
@@ -144,29 +139,10 @@ state to the next slide: `docs/specs/html-block-switch-state.md` in Dcard/Dock.
 - [ ] Every font the page names is embedded as `data:` or bundled.
 - [ ] Layout is in `%`, `vw` / `vh`, flex or grid; or the page carries a viewport tag with its design size.
 - [ ] The frame left after every animation ends is visible (`forwards`, or a visible base style).
-- [ ] An entrance a script draws: its first frame passed as `--render`. A CSS or Web Animations entrance needs nothing.
+- [ ] An entrance a script draws: its first frame written as the block's `png`. A CSS or Web Animations entrance needs nothing.
 - [ ] A page that loads or decodes after `load` posts `dock:html-block-ready` after its first real frame.
 
 ## Draft in HTML, then convert (3.10)
 
-- **Draft in HTML, then convert:** a slide can be faster to write as one HTML block and convert to
-  native objects. Needs a shell on a machine with Chrome, Chromium or Edge (`DOCK_CHROME` names one).
-  Insert the block from a file with
-  `dock slides html-block insert <deck-id> --slide <sl> --box 0,0,960,540 --html slide.html`: it renders
-  the block in that browser, so `dock_slides_render` shows it instead of the placeholder, and gives a
-  `<figure data-dock-chart>` holding only its JSON the script that draws it. To change the block, edit
-  the file and send it with `dock slides html-block set-source <deck-id> --slide <sl> --shape <id> --html slide.html`,
-  which renders it again; for several blocks, one `set-source <deck-id> --manifest pages.json` (a JSON
-  array of `{"slide","shape","html"}`) renders them side by side instead of one call per page. When it is final:
-  `dock slides html-block convert <deck-id> --slide <sl> --shape <id> --json`. It measures the block
-  there and replaces it, in place, with text boxes, shapes and pictures that look the same (torn
-  edges become pictures, not custGeom); a chart component (`<figure data-dock-chart>`, what a native
-  chart becomes in an HTML block) comes back as a native chart with its data. Before the write it
-  prints one `note:` line per thing the native objects give up: content the block clips, links that
-  are not web or mail, embedded fonts, weights other than 400 and 700, charts left as pictures.
-  `--json` carries them under `plan.notes`, with the counts under `plan.counts`. The answer's `shape`
-  is the new group; check it with `dock_slides_lint` and `dock_slides_verify`. It refuses a grouped,
-  hidden or mirrored block. The editor's undo does not bring it back;
-  「Revert this run」 takes it back, but only until the deck is checkpointed past the convert, so
-  convert only what is final, and keep the source if you may want it back. Without a shell, leave
-  the block and say so in the handover.
+- **Draft in HTML, then convert** needs tools this plugin does not use: build the slide from native
+  objects. A block already in a deck turns into native objects with the editor's 「轉成原生物件」.
