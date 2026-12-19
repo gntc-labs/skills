@@ -93,18 +93,25 @@ export function textHits(text) {
 
 // What the directory read as "install steps in plain words" (gntc-labs/skills#26): setup steps in a
 // plugin's README (dock-space 0.1.8, with no install word left), and text where someone turns on, adds
-// or installs a skill, plugin or connector (dock-space 0.1.9, "a skill people can switch on"). These are
+// or installs a skill, plugin or connector (dock-space 0.1.9: "a skill that people who can read it can
+// switch on"). These are
 // guesses from the refusals: vibehost 0.4.1 passed with the README setup steps, so for it they are
 // printed and do not fail the run.
 export const SETUP_STEPS = [
   ['setup step', /\bhow to (?:add|install|set up|enable|connect|sign in)\b|\b(?:run|type) `?\/[\w-]+|\bin (?:Claude Code|Codex),? run\b/giu],
 ];
 const ADDON = String.raw`(?:skill|plugin|connector|extension)s?`;
+// "add" leaves out connector: Dock's deck pages add connector shapes between boxes.
+const ADDABLE = String.raw`(?:skill|plugin|extension)s?`;
 const TURN_ON = String.raw`(?:switch|turn)(?:es|s|ed|ing)? on|enabl\w*|install\w*|activat\w*`;
 export const ENABLE_STEPS = [
   [
     'enabling a skill, plugin or connector',
-    new RegExp(String.raw`\b(?:${TURN_ON}|add(?:s|ed|ing)?)\b[^.\n|]{0,40}\b${ADDON}\b|\b${ADDON}\b[^.\n|]{0,40}\b(?:${TURN_ON})`, 'giu'),
+    new RegExp(
+      String.raw`\b(?:${TURN_ON})\b[^.\n|]{0,40}\b${ADDON}\b|\badd(?:s|ed|ing)?\b[^.\n|]{0,40}\b${ADDABLE}\b|` +
+        String.raw`\b${ADDON}\b[^.\n|]{0,40}\b(?:${TURN_ON})\b|\b(?:switch|turn)\w*\s+(?:the|a|this|that|your)\s+${ADDON}\s+on\b`,
+      'giu',
+    ),
   ],
 ];
 const GUESS_REPORT_ONLY = new Set(['vibehost']);

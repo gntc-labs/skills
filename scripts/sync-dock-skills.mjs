@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
-import { IMAGE_FILE, ruleHits, scanPlugin, textHits } from './directory-text.mjs';
+import { ENABLE_STEPS, IMAGE_FILE, ruleHits, scanPlugin, textHits } from './directory-text.mjs';
 
 const [dock, ref] = process.argv.slice(2);
 if (!dock || !ref) {
@@ -363,7 +363,8 @@ const pages = [...copy].filter(([file]) => file.endsWith('.md')).map(([file, byt
 
 const flagged = [
   ...[...copy.keys()].filter(file => IMAGE_FILE.test(file)).map(file => `${file}: image file name`),
-  ...pages.flatMap(([file, text]) => [...textHits(text), ...ruleHits(OUTSIDE_PATHS, text)].map(hit => `${file}: ${hit}`)),
+  ...pages.flatMap(([file, text]) =>
+    [...textHits(text), ...ruleHits(OUTSIDE_PATHS, text), ...ruleHits(ENABLE_STEPS, text)].map(hit => `${file}: ${hit}`)),
 ];
 if (flagged.length)
   throw new Error(`copied pages hold text the Claude plugin directory refuses (add a rewrite to REWRITES):\n  ${flagged.join('\n  ')}`);

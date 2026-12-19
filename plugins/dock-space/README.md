@@ -21,9 +21,9 @@ The MCP server has over 170 tools. Many only read. The others act in your name, 
 | --- | --- |
 | Publish an HTML page, live at once for everyone who can open it | `dock_app_upload_html` |
 | Publish a database form so people can fill it in, including anyone with the link and no sign-in, or close it | `dock_pagebase_form_access_set` |
-| Change who can see an item: a moved, copied or brought-in item takes the visibility and access of the folder it lands in, and a move to a narrower audience turns off the public links and publications under it | `dock_move`, `dock_node_copy`, `dock_import`, and the create tools when given a folder |
+| Change who can see an item: an item that is moved, copied or brought in with `dock_import` takes the visibility and access of the folder it lands in, and a move to a narrower audience turns off the public links and publications under it | `dock_move`, `dock_node_copy`, `dock_import`, and the create tools when given a folder |
 | Let every workspace member read an uploaded picture or file | `dock_asset_upload` with `shared` |
-| Publish a page as instructions that other workspace members' agents can use | `dock_skill_convert` |
+| Publish a page as instructions that your agent, and the agents of people who can read the page, can use | `dock_skill_convert` |
 | Restrict editing of a Word document for every editor, or lift it | `dock_doc_protect` |
 | Post a comment that others in the workspace see, or resolve a thread | `dock_comment_create`, `dock_comment_resolve` |
 | Send a proposed change for a person to accept | `dock_page_propose`, `dock_slides_propose`, `dock_text_propose`, `dock_slides_fact_check_fix` |
@@ -50,7 +50,7 @@ The skills are Dock's own deck pages, edited so they read only the files in this
 - **Your Dock account.** Signing in with OAuth lets the MCP tools read and write the workspaces your account can open, within the scopes you approve. The skills never ask for or type a password.
 - **Decks and sources.** The skills read the decks, pages and PDFs you point them at, and write the decks they build into your Dock workspace, where every member who can open a deck sees it.
 - **Speaker notes.** Each number on a slide gets the URL or document name it came from in that slide's speaker notes.
-- **Pictures and files.** `dock_asset_upload` stores the pictures and files you give it as Dock assets. Given a URL, Dock's server fetches it and stores a copy. `dock_image_search` saves the photos and logos it finds as assets.
+- **Pictures and files.** `dock_asset_upload` stores the pictures and files you give it as Dock assets. Given a URL, Dock's server fetches it and stores a copy. `dock_image_search` searches the web for photos and logos and stores nothing; the picture you pick is stored by `dock_asset_upload` from its URL.
 - **Local files.** The skills write nothing to your disk.
 
 ### Services the plugin talks to
