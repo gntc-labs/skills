@@ -36,7 +36,7 @@ export const COMMANDS = [
   // A maintainer's steps in a plugin's text (#26): how to run a script, a version bump, a script's path.
   [
     'maintainer step',
-    /\bhow to run\b|\b(?:re-?)?run (?:the|this) (?:script|sync)\b|\bafter each sync\b|\bbump(?:s|ed|ing)?\b[^.\n]{0,40}\bversion\b|\bscripts\/[\w.-]+\.(?:mjs|js|sh|py)\b/giu,
+    /\bhow to run (?:the|this|it)\b|\b(?:re-?)?run (?:the|this) (?:script|sync)\b|\bafter each sync\b|\bbump(?:s|ed|ing)?\s+(?:the\s+|its\s+)?(?:plugin(?:'s)?\s+)?version\b|\bscripts\/[\w.-]+\.(?:mjs|js|ts|sh|py)\b/giu,
   ],
   ['package manager', /\b(?:npm|npx|pnpm|yarn|pip3?|brew|curl|wget|sudo|apt-get)\b/giu],
   ['command substitution', /\$\(/gu],
