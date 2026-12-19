@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// What the Claude plugin directory refuses in a plugin folder, as far as gntc-labs/skills#20 and #22 name
+// What the Claude plugin directory refuses in a plugin folder, as far as gntc-labs/skills#20, #22 and #26 name
 // it: file types and size for an organisation that is not Verified, image file names (the plugins have a
 // listing icon), text it reads as reading a credential, and text it reads as a command. It is a copy of
 // the directory's reasons, not its scan: a clean run here is not the directory's verdict.
@@ -32,6 +32,12 @@ export const CREDENTIAL_READS = [
 
 export const COMMANDS = [
   ['install word', /\binstall(?:s|ed|er|ing)?\b/giu],
+  ['download word', /\bdownload(?:s|ed|ing)?\b/giu],
+  // A maintainer's steps in a plugin's text (#26): how to run a script, a version bump, a script's path.
+  [
+    'maintainer step',
+    /\bhow to run\b|\b(?:re-?)?run (?:the|this) (?:script|sync)\b|\bafter each sync\b|\bbump(?:s|ed|ing)?\b[^.\n]{0,40}\bversion\b|\bscripts\/[\w.-]+\.(?:mjs|js|sh|py)\b/giu,
+  ],
   ['package manager', /\b(?:npm|npx|pnpm|yarn|pip3?|brew|curl|wget|sudo|apt-get)\b/giu],
   ['command substitution', /\$\(/gu],
   ['user_config variable', /\$\{user_config\./gu],

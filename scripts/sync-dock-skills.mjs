@@ -11,7 +11,7 @@
 // Each rewrite in REWRITES stops the sync when Dock's page no longer has the text it replaces.
 // The sync stops when the plugin folder, the copied pages and the hand-written README and plugin.json
 // included, breaks a rule in directory-text.mjs: what the Claude plugin directory refuses.
-// The commit is written into plugins/dock-space/README.md, and each page is compared with what
+// The commit is written into this repo's README.md, and each page is compared with what
 // app.dock.space serves now, so a copy taken ahead of production shows up before it ships.
 
 import { execFileSync } from 'node:child_process';
@@ -33,6 +33,7 @@ const root = resolve(import.meta.dirname, '..');
 const out = join(root, 'plugins/dock-space/skills');
 const plugin = join(root, 'plugins/dock-space');
 const readme = join(plugin, 'README.md');
+const repoReadme = join(root, 'README.md');
 
 const git = (args, encoding = 'utf8') =>
   execFileSync('git', ['-C', dock, ...args], { encoding, maxBuffer: 64 << 20 });
@@ -290,6 +291,10 @@ const REWRITES = [
   ],
   ['dock-slides-visual/references/style-packs.md', 'CLI/server PPTX export', 'server PPTX export'],
   ['dock-slides-visual/references/style-packs.md', '(path A or B)', '(path B)'],
+  // The directory reads "download" as a download step, and may read a word that starts with a dash as a
+  // command option.
+  ['dock-slides-visual/references/dock-originals.md', 'with `-nofade` the', 'with a `<curve>-nofade` option the'],
+  ['dock-slides-visual/references/dock-originals.md', 'Download as Keynote keeps both.', 'A Keynote export keeps both.'],
 ];
 
 // Text that sends the agent somewhere besides the declared MCP server. A copied
@@ -368,9 +373,9 @@ const broken = pages.flatMap(([file, text]) =>
 if (broken.length) throw new Error(`links that reach no copied file:\n  ${broken.join('\n  ')}`);
 
 const marker = /(Dcard\/Dock commit `)[0-9a-f]{40}(`)/u;
-const text = readFileSync(readme, 'utf8');
-if (!marker.test(text)) throw new Error('plugins/dock-space/README.md has no "Dcard/Dock commit `<40-hex sha>`" line');
-const readmeOutside = ruleHits(OUTSIDE_PATHS, text);
+const repoText = readFileSync(repoReadme, 'utf8');
+if (!marker.test(repoText)) throw new Error('README.md has no "Dcard/Dock commit `<40-hex sha>`" line');
+const readmeOutside = ruleHits(OUTSIDE_PATHS, readFileSync(readme, 'utf8'));
 if (readmeOutside.length)
   throw new Error(`plugins/dock-space/README.md sends the agent past the MCP server:\n  ${readmeOutside.join('\n  ')}`);
 
@@ -379,7 +384,7 @@ for (const [file, bytes] of copy) {
   mkdirSync(dirname(join(out, file)), { recursive: true });
   writeFileSync(join(out, file), bytes);
 }
-writeFileSync(readme, text.replace(marker, `$1${sha}$2`));
+writeFileSync(repoReadme, repoText.replace(marker, `$1${sha}$2`));
 console.log(`copied ${copy.size} files from Dcard/Dock ${sha}`);
 
 const folderHits = scanPlugin(plugin);

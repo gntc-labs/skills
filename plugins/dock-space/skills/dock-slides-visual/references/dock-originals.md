@@ -64,8 +64,8 @@ What the content needs for each one to read as itself:
   for slides with many objects.
 - `morphChart` tweens a chart that keeps its size and place on both slides and only changes data.
 - `magicMove` pairs objects by Keynote's rules and plays them on one curve (`easeInOut`, `easeIn`, `easeOut`,
-  `linear`); with `-nofade` the unpaired objects vanish on the first frame and appear on the last instead of
-  fading. Download as Keynote keeps both.
+  `linear`); with a `<curve>-nofade` option the unpaired objects vanish on the first frame and appear on the last instead of
+  fading. A Keynote export keeps both.
 - `table`, `domino`, `teardown` and `orbitLayers` turn the page in 3D, so black shows around it
   while they run.
 

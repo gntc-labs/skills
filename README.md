@@ -107,6 +107,8 @@ These are Dock's own skills, copied from Dock by `scripts/sync-dock-skills.mjs`;
 
 #### dock-space sync
 
+The copy in `plugins/dock-space/skills/` is from Dcard/Dock commit `b278062cdb4765d93b888f3145119bed16d306e0`. Keep how to sync and release it here, not in the plugin's README: the Claude plugin directory reads run, sync and version-bump steps in a plugin's text as commands (gntc-labs/skills#26).
+
 Copy the commit that app.dock.space serves (an `api/v*` tag of Dcard/Dock):
 
 ```bash
