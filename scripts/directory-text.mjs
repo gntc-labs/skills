@@ -32,8 +32,9 @@ export const CREDENTIAL_READS = [
 
 export const COMMANDS = [
   ['install word', /\binstall(?:s|ed|er|ing)?\b/giu],
-  ['download word', /\bdownload(?:s|ed|ing)?\b/giu],
+  ['download word', /\bdownload\w*/giu],
   // A maintainer's steps in a plugin's text (#26): how to run a script, a version bump, a script's path.
+  // A narrow tripwire for the sentences the directory refused, not its rule.
   [
     'maintainer step',
     /\bhow to run (?:the|this|it)\b|\b(?:re-?)?run (?:the|this) (?:script|sync)\b|\bafter each sync\b|\bbump(?:s|ed|ing)?\s+(?:the\s+|its\s+)?(?:plugin(?:'s)?\s+)?version\b|\bscripts\/[\w.-]+\.(?:mjs|js|ts|sh|py)\b/giu,

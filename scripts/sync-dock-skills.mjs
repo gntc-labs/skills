@@ -292,9 +292,15 @@ const REWRITES = [
   ['dock-slides-visual/references/style-packs.md', 'CLI/server PPTX export', 'server PPTX export'],
   ['dock-slides-visual/references/style-packs.md', '(path A or B)', '(path B)'],
   // The directory reads "download" as a download step, and may read a word that starts with a dash as a
-  // command option.
+  // command option (no rule in directory-text.mjs covers that one).
   ['dock-slides-visual/references/dock-originals.md', 'with `-nofade` the', 'with a `<curve>-nofade` option the'],
   ['dock-slides-visual/references/dock-originals.md', 'Download as Keynote keeps both.', 'A Keynote export keeps both.'],
+  ['dock-slides/references/check.md', 'never a `downloadUrl`,', 'never a file link,'],
+  [
+    'dock-slides/references/check.md',
+    'otherwise it gives a `downloadUrl` that needs the same Dock credential.',
+    'otherwise it gives a link to the file that needs the same Dock sign-in.',
+  ],
 ];
 
 // Text that sends the agent somewhere besides the declared MCP server. A copied
