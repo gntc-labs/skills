@@ -91,24 +91,25 @@ export function textHits(text) {
   ];
 }
 
-// Setup steps in plain words in a plugin's README: dock-space 0.1.8 was refused for "install steps in
-// plain words" with no install word left (gntc-labs/skills#26). vibehost 0.4.1 passed with the same
-// sentences, so its hits are printed and do not fail the run.
+// What the directory read as "install steps in plain words" (gntc-labs/skills#26): setup steps in a
+// plugin's README (dock-space 0.1.8, with no install word left), and text where someone turns on, adds
+// or installs a skill, plugin or connector (dock-space 0.1.9, "a skill people can switch on"). These are
+// guesses from the refusals: vibehost 0.4.1 passed with the README setup steps, so for it they are
+// printed and do not fail the run.
 export const SETUP_STEPS = [
   ['setup step', /\bhow to (?:add|install|set up|enable|connect|sign in)\b|\b(?:run|type) `?\/[\w-]+|\bin (?:Claude Code|Codex),? run\b/giu],
 ];
-const SETUP_REPORT_ONLY = new Set(['vibehost']);
+const ADDON = String.raw`(?:skill|plugin|connector|extension)s?`;
+const TURN_ON = String.raw`(?:switch|turn)(?:es|s|ed|ing)? on|enabl\w*|install\w*|activat\w*`;
+export const ENABLE_STEPS = [
+  [
+    'enabling a skill, plugin or connector',
+    new RegExp(String.raw`\b(?:${TURN_ON}|add(?:s|ed|ing)?)\b[^.\n|]{0,40}\b${ADDON}\b|\b${ADDON}\b[^.\n|]{0,40}\b(?:${TURN_ON})`, 'giu'),
+  ],
+];
+const GUESS_REPORT_ONLY = new Set(['vibehost']);
 
-/** The README's setup steps in plain words, as `README.md: <kind>: <match>` strings. */
-export function setupSteps(folder) {
-  const readme = join(folder, 'README.md');
-  return statSync(readme, { throwIfNoEntry: false })
-    ? ruleHits(SETUP_STEPS, readFileSync(readme, 'utf8')).map(hit => `README.md: ${hit}`)
-    : [];
-}
-
-/** Every rule a plugin folder breaks, as `<file>: <reason>` strings. */
-export function scanPlugin(folder) {
+const pluginFiles = folder => {
   const files = [];
   const walk = dir => {
     for (const name of readdirSync(dir)) {
@@ -118,9 +119,25 @@ export function scanPlugin(folder) {
     }
   };
   walk(folder);
+  return files;
+};
+
+/** Hits of the guessed rules above, as `<file>: <kind>: <match>` strings. */
+export function guessedHits(folder) {
+  return pluginFiles(folder)
+    .filter(path => TEXT_TYPES.has(extname(path).toLowerCase()))
+    .flatMap(path => {
+      const file = relative(folder, path);
+      const rules = file === 'README.md' ? [...SETUP_STEPS, ...ENABLE_STEPS] : ENABLE_STEPS;
+      return ruleHits(rules, readFileSync(path, 'utf8')).map(hit => `${file}: ${hit}`);
+    });
+}
+
+/** Every rule a plugin folder breaks, as `<file>: <reason>` strings. */
+export function scanPlugin(folder) {
   const hits = [];
   let nonImage = 0;
-  for (const path of files) {
+  for (const path of pluginFiles(folder)) {
     const file = relative(folder, path);
     const type = extname(path).toLowerCase();
     if (IMAGE_TYPES.has(type)) continue;
@@ -130,7 +147,7 @@ export function scanPlugin(folder) {
   }
   if (nonImage > NON_IMAGE_LIMIT)
     hits.push(`${(nonImage / 1024).toFixed(1)} KiB of non-image files, over ${NON_IMAGE_LIMIT / 1024} KiB`);
-  if (!SETUP_REPORT_ONLY.has(basename(folder))) hits.push(...setupSteps(folder));
+  if (!GUESS_REPORT_ONLY.has(basename(folder))) hits.push(...guessedHits(folder));
   return hits;
 }
 
@@ -145,8 +162,8 @@ if (import.meta.filename === process.argv[1]) {
     const hits = scanPlugin(folder);
     console.log(hits.length ? `${folder}: ${hits.length} hits\n  ${hits.join('\n  ')}` : `${folder}: clean`);
     failed ||= hits.length > 0;
-    if (SETUP_REPORT_ONLY.has(basename(folder)))
-      for (const hit of setupSteps(folder)) console.log(`  report only (passed the directory): ${hit}`);
+    if (GUESS_REPORT_ONLY.has(basename(folder)))
+      for (const hit of guessedHits(folder)) console.log(`  report only (passed the directory): ${hit}`);
   }
   process.exit(failed ? 1 : 0);
 }
