@@ -7,7 +7,7 @@ Dock's MCP server plus two skills for [Dock](https://dock.space), GNTC's workspa
 | `dock-slides` | Make, draft, redo or improve a deck in Dock. The skill's main page covers every deck. Its modules in `references/` cover the plan, building from a document or a website, web research, layouts, charts, templates, fonts, pictures, page numbers, body text, when to keep an HTML block, editing and the check before hand-over, and the agent reads one only when the deck needs it. |
 | `dock-slides-visual` | The look of a deck built from native objects: custom shapes, texture fills, shadow and glow, theme fonts, charts and SmartArt, Morph, transitions and builds, live HTML blocks, a new look for a built deck, Dock's own signature moments, and style packs for torn-paper collage, kinetic typography, retro CRT, board explainer and pixel art. Its modules are in `references/`. |
 
-The MCP server is `https://app.dock.space/v1/mcp` (remote, OAuth 2.1 with dynamic client registration). It signs in the first time it's used: in Claude Code run `/mcp`. Using the skills needs a Dock account.
+The MCP server is `https://app.dock.space/v1/mcp` (remote, OAuth 2.1 with dynamic client registration). It signs in with OAuth the first time it is used. Using the skills needs a Dock account.
 
 The plugin is named `dock-space` because "dock" is another company's listing in the Claude plugin directory, and it is shown as "Dock Space". The product is Dock, and the MCP server (`dock`, shown as `plugin:dock-space:dock`) and the skills keep Dock's names.
 
@@ -38,10 +38,6 @@ The MCP server has over 170 tools. Many only read. The others act in your name, 
 | Fetch from the web | `dock_image_search` searches the web for pictures; `dock_asset_upload` given a URL makes Dock's server fetch it and store a copy |
 
 No tool grants a named person access to an item, and none pays for anything outside your Dock credits.
-
-## Getting the plugin
-
-The [repository README](https://github.com/gntc-labs/skills#readme) says how to add it in Claude Code and Codex.
 
 ## Where the skills come from
 
