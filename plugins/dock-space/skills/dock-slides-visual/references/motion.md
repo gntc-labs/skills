@@ -57,8 +57,7 @@ holds its rules, the verbs and what staging read back.
 
 `SetSlideTransition {type}` first, then `SetTransitionDuration {durMs}` and
 `SetTransitionOption {kind, option}`.
-Watch what you set on `dock_slides_render {slides:[…], motion:{}}` (CLI:
-`dock slides render <deck> --slides 2,3 --args '{"motion":{}}'`): the transition and builds come back as
+Watch what you set on `dock_slides_render {slides:[…], motion:{}}`: the transition and builds come back as
 timed frames (section 6).
 The option names where content MOVES: push `"l"` is From Right. Native kinds played as built in
 the 2026-10 style decks: fade (`smooth`, `thruBlk`), cut, push, split `horzOut`, morph, peelOff,
@@ -66,7 +65,7 @@ randomBar, shred, flash, checker, blinds, dissolve, wipe. In Dock pageCurlSingle
 and pageCurlDouble draws thin bands, so pick them for a deck handed off as a .pptx, where
 PowerPoint curls the page.
 
-Dock's own transitions, the Dock Originals, are on `dock-slides-visual/dock-originals`.
+Dock's own transitions, the Dock Originals, are on [`dock-slides-visual/dock-originals`](dock-originals.md).
 
 ### 3.8 Entrances and builds
 
@@ -151,9 +150,4 @@ the run there too. Outside a script, and in an anchor (`"an5:before"`), an effec
    `drawnWithout` cell, and those are the slides a person watches in Play.
    Where motion mode answers `motion_unavailable`, motion is accepted by readback: step 1's
    `animations` read matches the motion score item by item, step 4 holds for every Morph pair, and
-   the handover names the slides a person should watch in Play. With a shell and Chrome, record
-   Play instead: open the deck's Play view in headless Chrome launched with
-   `--window-size=1280,720`, record through CDP `Page.startScreencast` (about 35–40 fps), advance
-   through every click with a 1–2 s dwell, and allow 0.3–0.5 s from key to first motion; Play goes
-   fullscreen and resets the viewport, so Playwright's `recordVideo` captures only the top-left
-   800×600. Play runs HTML blocks live, while the filmstrip shows their Fallback (section 5).
+   the handover names the slides a person should watch in Play. Play runs HTML blocks live, while the filmstrip shows their Fallback (section 5).

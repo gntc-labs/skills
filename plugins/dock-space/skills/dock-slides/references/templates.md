@@ -2,7 +2,7 @@
 
 Load for a template or a new look, or when you fill designed pages.
 
-**New look.** 換範本、風格、配色或字型 on a built deck: `dock-slides-visual/new-look`, before any
+**New look.** 換範本、風格、配色或字型 on a built deck: [`dock-slides-visual/new-look`](../../dock-slides-visual/references/new-look.md), before any
 rebuild.
 
 **Finding one.** None named: pick with `dock_slides_templates`, then pass its

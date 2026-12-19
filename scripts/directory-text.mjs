@@ -69,12 +69,14 @@ function shellLines(text) {
   return hits;
 }
 
+/** Each match of `[kind, pattern]` rules in text, as `<kind>: <match>` strings. */
+export const ruleHits = (rules, text) =>
+  rules.flatMap(([kind, pattern]) => (text.match(pattern) ?? []).map(found => `${kind}: ${JSON.stringify(found)}`));
+
 /** Every rule hit in one file's text, as `<kind>: <match>` strings. */
 export function textHits(text) {
   return [
-    ...[...CREDENTIAL_READS, ...COMMANDS].flatMap(([kind, pattern]) =>
-      (text.match(pattern) ?? []).map(found => `${kind}: ${JSON.stringify(found)}`),
-    ),
+    ...ruleHits([...CREDENTIAL_READS, ...COMMANDS], text),
     ...shellLines(text).map(hit => `shell command, ${hit}`),
     ...text
       .split('\n')

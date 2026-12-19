@@ -1,6 +1,6 @@
 # What a deck from a website stays true to
 
-Load with `dock-slides/link`, when the deck is made from a website. These are the site's facts the
+Load with [`dock-slides/link`](link.md), when the deck is made from a website. These are the site's facts the
 deck keeps. How each slide is composed is the plan's choice: the site's own pages are one source of
 ideas, and nothing here fixes a layout.
 

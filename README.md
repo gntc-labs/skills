@@ -117,11 +117,17 @@ The script prints any page that differs from what app.dock.space serves now. Bum
 
 The script changes these lines and leaves every other byte as Dock wrote it:
 
-- In `dock-slides/SKILL.md` it points the module links at the files (`plan/SKILL.md` becomes `references/plan.md`) and says where a `dock-slides/<module>` name lives on disk, so an agent without `dock_skill` can open them.
-- Text about AI-made pictures (`dock_image_generate`, `dock_slides_svg_picture_generate`), which Dock marks `<!-- ai-media -->`, is cut: Dock's server gives a Claude client neither tool and cuts the same text from what its `dock_skill` tool returns. app.dock.space publishes the pages with that text in, so the script compares them with the markers dropped.
+- The skills read their bundled files and work only through the declared MCP server (gntc-labs/skills#26). Dock's own agent loads modules with its `dock_skill` tool, drafts and converts HTML blocks with Dock's command line and a local browser, takes picture bytes from EntryDesk's sandbox, and its live-block example loads a library from a CDN; the Claude plugin directory refuses a plugin whose skills fetch instructions from a server or reach anything else. So the copy:
+  - tells the agent to read each module's file, and turns every `dock-slides/<module>` or `dock-slides-visual/<module>` name outside fenced code into a link to `references/<module>.md`;
+  - drops the command-line and local-browser paths (HTML drafting and convert, SVG split, whole-file replace, the motion recording) and points at the editor's 「轉成原生物件」 and 拆成圖層 instead;
+  - drops the EntryDesk sandbox path for picture bytes, and the live-block example draws on a canvas with no library.
+  Dock keeps all of it, because its in-app agent uses it. The script stops when a copied page or the plugin README holds any of that text again (`OUTSIDE_PATHS`).
+- Text about AI-made pictures (`dock_image_generate`, `dock_slides_svg_picture_generate`), which Dock marks `<!-- ai-media -->`, is cut: Dock's server gives a Claude client neither tool and cuts the same text from what it serves to one. app.dock.space publishes the pages with that text in, so the script compares them with the markers dropped.
 - In `dock-slides-visual/SKILL.md`, the sentence after "ONE `DrawImage` op" names `dock_slides_verb_describe` at its end, because the Claude plugin directory takes the word "op" right before "Read", or right before a code span, for the 1Password CLI.
 - In `dock-slides/references/research.md`, the paragraph that hands web research to Dock's in-app agent's `subagent__spawn` keeps only its "tool missing" branch: search with your own tool. A Claude client has no `subagent__spawn`, and the directory reads that step as starting another agent. Dock keeps the paragraph, because its agent's prompts name the tool.
-- Words the directory reads as commands (gntc-labs/skills#22): `dock-slides-visual/references/assets.md` says EntryDesk's pptx skill sets up python-pptx instead of naming its install line, the three.js example in `html-block-live.md` loads the library from `unpkg.com` instead of jsDelivr's npm path, its headless Chrome shot is described in words instead of a shell block, and `dock-slides/references/link.md` says "the nearest face the deck can use". Dock carries the same edits (Dcard/Dock#60239); once app.dock.space serves them, these rewrites no longer match, the script stops on them, and they are dropped.
+- `dock-slides/references/link.md` says "the nearest face the deck can use" instead of "installed" (gntc-labs/skills#22). Dock carries the same edit (Dcard/Dock#60239); once app.dock.space serves it, this rewrite no longer matches, the script stops on it, and it is dropped.
+
+Every rewrite stops the script when Dock's page no longer has the text it replaces.
 
 The script stops if a copied page, or the hand-written `plugins/dock-space/README.md` or `plugin.json`, breaks a rule in [`scripts/directory-text.mjs`](scripts/directory-text.mjs) (next section).
 

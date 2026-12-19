@@ -1,7 +1,7 @@
 # A bespoke Polished deck
 
 Load when Dock's instructions name `dock-slides-visual/bespoke` for a 精緻 / Polished deck. It replaces
-the art direction of `dock-slides/plan` and the kit at the end of `dock-slides-visual` section 4 for
+the art direction of [`dock-slides/plan`](../../dock-slides/references/plan.md) and the kit at the end of `dock-slides-visual` section 4 for
 this deck; the rest of `dock-slides` (numbers, writing, rubric, traps) still holds. No template: the
 deck is designed from its subject. Test every slide against three questions: cover the text, is the subject still recognisable?
 Is every title a conclusion? Swap the subject, how many slides must be redrawn? (The more, the better.)
@@ -79,7 +79,7 @@ horizontal, 18 pt, in the corners.
 **A master and named layouts of the deck's own.** In one `dock_slides_script` before the slides:
 `SetThemeColorScheme` with the brief's colours, `SetMasterThemeFonts` with its faces (the CJK slots
 too), the master's background and text styles with no bullet on body text, and the master chrome: a
-kicker, the slide-number slot (numbers go on after the slides: `dock-slides/numbering`) and a mark. Then
+kicker, the slide-number slot (numbers go on after the slides: [`dock-slides/numbering`](../../dock-slides/references/numbering.md)) and a mark. Then
 4–8 layouts by `InsertLayout`, each named for its job and carrying the signature element, their
 slots made with `InsertPlaceholderOfKind`. Slides then go on those layouts (`AddSlideWithLayout`,
 pictures and charts bound with `SetPlaceholderIdx`); only a custom diagram is drawn on the slide

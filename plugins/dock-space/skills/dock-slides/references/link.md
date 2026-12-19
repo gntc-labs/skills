@@ -18,7 +18,7 @@ deck cannot carry becomes the nearest face the deck can use, named as such); `mo
 hero picture's shape language (rounded cards, line icons, 3-D blobs, a photo grid). Beside the plan,
 say where it came from: "依官網：主色 #005AEE、輔色 #042A7C、字體 PingFang TC".
 
-**What the deck stays true to** (picture shapes, colours, the site's items): `dock-slides/site-craft`.
+**What the deck stays true to** (picture shapes, colours, the site's items): [`dock-slides/site-craft`](site-craft.md).
 
 **The outline carries no pictures.** No picture rows or names in the outline: pictures are
 chosen when the deck is built. Each slide ends with its page (`來源：<url>`), where the

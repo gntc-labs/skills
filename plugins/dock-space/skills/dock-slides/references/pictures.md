@@ -10,7 +10,7 @@ with `url: [...]`); `dock_image_search` for real photos of named places, product
 figures and named works, picked by looking at its contact sheet.
 Pass the `asset_…` id (`dock_slides_fill` also
 imports an https URL); never transcribe a source picture as base64. A few-KB texture tile you
-generated yourself is the one exception (`dock-slides-visual/assets`).
+generated yourself is the one exception ([`dock-slides-visual/assets`](../../dock-slides-visual/references/assets.md)).
 
 Place a picture with the tool that writes its slide, which fits it without stretching:
 
@@ -18,7 +18,7 @@ Place a picture with the tool that writes its slide, which fits it without stret
   `cover` or `contain`, `face` to keep a face inside a crop). It takes the layout's one empty
   `role: picture` slot (Picture with Caption, with `body` as the caption), else the body's place, so
   it places ONE picture per slide; on a layout with no picture slot the slide takes no `body`.
-- On a template page, `dock_slides_fill` with the picture's slot (`dock-slides/templates`).
+- On a template page, `dock_slides_fill` with the picture's slot ([`dock-slides/templates`](templates.md)).
 - Only what neither reaches goes through `dock_slides_script` after the slide exists: `ReplaceImage` to
   swap a picture already there, `AddImage` for a second picture on one slide. `ReplaceImage` keeps
   the frame and by default crops a picture of another shape centred to fill it (one of the same

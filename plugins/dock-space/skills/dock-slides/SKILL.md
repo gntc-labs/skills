@@ -10,8 +10,8 @@ here is a Dock tool.
 
 ## Modules
 
-Load what the turn needs with `dock_skill`, name `dock-slides/<module>`, all in ONE response, before the
-call it is for. With no `dock_skill`, read each linked file; a `<skill>/<module>` name on any page is the file `<skill>/references/<module>.md` in this skills folder. If your host defers tool schemas, load the tools a page names in ONE search.
+Read the files the turn needs, all in ONE response, before the
+call it is for: each module below links its file, and a `<skill>/<module>` name on any page is the file `<skill>/references/<module>.md` in this skills folder. If your host defers tool schemas, load the tools a page names in ONE search.
 
 - [`plan`](references/plan.md): no plan is agreed yet (not 快速 / Quick). Load it FIRST past 5 slides or from a brief.
 - [`sources`](references/sources.md): the deck is made from a document or data.
@@ -22,13 +22,13 @@ call it is for. With no `dock_skill`, read each linked file; a `<skill>/<module>
 - [`templates`](references/templates.md): asked for a template or a new look, or you fill designed pages.
 - [`numbering`](references/numbering.md): page numbers, never typed.
 - [`pictures`](references/pictures.md): deciding, finding or placing a picture.
-- [`html`](references/html.md): a slide needs an HTML block, or you draft one in HTML, with a shell.
+- [`html`](references/html.md): a slide needs an HTML block.
 - [`type`](references/type.md): choosing a face (特黑明體, display): what the render draws.
 - [`edit`](references/edit.md): changing slides that already exist, or reading a write's answer beyond its `outcome`.
 - [`check`](references/check.md): before hand-over (not 快速 / Quick).
 - [`writing`](references/writing.md): before-and-after examples of the writing rules.
 
-The look is a skill of its own: `dock_skill` with name `"dock-slides-visual"`. Load it for every deck that is
+The look is a skill of its own: [`dock-slides-visual`](../dock-slides-visual/SKILL.md). Read it for every deck that is
 not 快速 / Quick; on 快速 / Quick, only when the user names a style or mood.
 
 ## The turn
@@ -117,7 +117,7 @@ Fix each rendered slide that fails before you hand over.
   slide, and its wording is the source's.
 - Rhythm (every genre but a roster or catalog): from one slide you cannot guess the next one's
   composition, and each slide has one moment a viewer would screenshot.
-- Motion (any deck with transitions, builds or Morph): it follows the motion score (`dock-slides-visual/motion`), seen on `dock_slides_render {motion:{}}` (CLI: `--args '{"motion":{}}'`).
+- Motion (any deck with transitions, builds or Morph): it follows the motion score ([`dock-slides-visual/motion`](../dock-slides-visual/references/motion.md)), seen on `dock_slides_render {motion:{}}`.
 
 ## The script
 

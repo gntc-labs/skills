@@ -12,7 +12,7 @@ plain Ming), so a test line in the right style is not proof of the face. Before 
 not named here, render a line in it beside the same line, script and weight in a made-up name with
 the same hint (`Zz Mincho` beside a Mincho, `Zz Ming` beside a Ming): the made-up one shows the
 stand-in. To confirm the face itself, compare a glyph against its specimen. A face the render lacks
-goes in with `EmbedFont` (`dock-slides-visual/effects-and-diagrams`).
+goes in with `EmbedFont` ([`dock-slides-visual/effects-and-diagrams`](../../dock-slides-visual/references/effects-and-diagrams.md)).
 
 ## Heavy CJK and bold on a one-weight face
 

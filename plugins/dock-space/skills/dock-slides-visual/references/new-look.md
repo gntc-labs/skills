@@ -22,7 +22,7 @@ The look is the whole task. Change no text, size, position, layout or picture; s
 goes in the hand-over, at most two, one line each, unfixed.
 
 A named template's layouts, backgrounds and art come only by moving the content onto its pages
-(`dock-slides/templates`), which redoes every slide and takes minutes. Say so and ask before doing it;
+([`dock-slides/templates`](../../dock-slides/references/templates.md)), which redoes every slide and takes minutes. Say so and ask before doing it;
 until they say yes, give them its colours and fonts as above.
 
 ## 8. Another visual direction from the plan's card

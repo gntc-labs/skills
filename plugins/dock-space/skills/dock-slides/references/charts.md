@@ -11,7 +11,7 @@ Load when a slide carries a number, chart, table or process, or a chart's number
 A series of two or more source numbers is a chart, never bars or columns drawn from shapes: their
 lengths stay put when a number changes. Draw a single source number in its own proportion (a bar
 58% filled, a timeline cut at the real dates), and read the layout from the write's answer
-(`dock-slides/edit`, Answers).
+([`dock-slides/edit`](edit.md), Answers).
 
 **The chart type follows what the numbers say.** Two or more quantities compared, or one quantity
 before and after (19 schools then 12), is a column or bar chart: never two circles, two areas or

@@ -44,7 +44,7 @@ its `DrawShape` instead of steps 3, 4 and 6.
   dark glyphs and lets tape and halftone pictures sit into the paper. Refused on groups, connectors,
   tables and charts.
   **Today (#23049):** the editor and the server render composite it; Play, video export and the
-  CLI/server PPTX export draw it normal. Build any effect that must survive Play from solid shapes.
+  server PPTX export draw it normal. Build any effect that must survive Play from solid shapes.
 - **Picture opacity:** `SetPicAlpha {opacity:55..85}` on a picture (halftone dots, a coffee ring).
 - **Picture corrections:** `SetImageAdjust {spec:"bright=20,contrast=30"}` through `dock_slides_apply`
   (resumable). Send the spec alone and leave out `imgB64` and `origB64`: the room bakes the picture
@@ -52,7 +52,7 @@ its `DrawShape` instead of steps 3, 4 and 6.
 
 ## 4. Style packs
 
-When the user names a style, pick its pack, write it into the art direction (`dock-slides/plan`),
+When the user names a style, pick its pack, write it into the art direction ([`dock-slides/plan`](../../dock-slides/references/plan.md)),
 and keep every slide to it. A pack's motion line fills in the motion score (section 0): its transition and entrance verb are the
 grammar, and its signature move is the exception that grammar allows. The budget still picks
 which slides build: an entrance a pack names plays on those slides only.
@@ -79,7 +79,7 @@ make the band solid and let layout do the masking.
 **Retro CRT (amber phosphor).** One hue in four values: `#FFB000`, hot `#FFD36B`, dim `#B07A12`, faint
 `#5C3F0A` on ink `#140C02`; glow colour `FF9A00`. Theme fonts IBM Plex Mono + Noto Sans TC (3.4).
 Cover 76 bold, focal number 200, head 34, prompt 15, chrome 12. Scanlines, vignette and noise live
-in a full-slide background picture (path A or B), with glow on every large text and solid shape.
+in a full-slide background picture (path B), with glow on every large text and solid shape.
 `> command` prompt lines, a `C:\ISLAND\2027>` status bar, inverse-video selection bars, a trailing
 `▌` written as a character. Motion: transition fade `thruBlk` 300–400; chrome splitIn 450 ms;
 the signature move is a prompt line typed by a wipe from left. Use `>` for bullets.
@@ -99,5 +99,5 @@ signature moment by `morphChart`.
 `#A7F070`, `#FFCD75`, `#EF7D57`, `#B13E53`. IBM Plex Mono (latin) + Noto Sans TC (`eafont`): title 34
 bold, label 13 spc 2, HUD 12. Stepped-corner dialog boxes as three custGeom layers (hard shadow +6 pt,
 border, fill), HP bars, a dotted HUD rule as one custGeom, `▶` / `▼` cursors; illustrations as
-nearest-neighbour upscaled PNGs (path A or B). Motion: transition checker 600–700; dialog boxes enter by checkerboard
+nearest-neighbour upscaled PNGs (path B). Motion: transition checker 600–700; dialog boxes enter by checkerboard
 400–500; the signature move is a dialog whose lines `appear` with 100–250 ms delays.
