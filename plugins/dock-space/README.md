@@ -7,11 +7,11 @@ Dock's MCP server plus two skills for [Dock](https://dock.space), GNTC's workspa
 | `dock-slides` | Make, draft, redo or improve a deck in Dock. The skill's main page covers every deck. Its modules in `references/` cover the plan, building from a document or a website, web research, layouts, charts, templates, fonts, pictures, page numbers, body text, when to keep an HTML block, editing and the check before hand-over, and the agent reads one only when the deck needs it. |
 | `dock-slides-visual` | The look of a deck built from native objects: custom shapes, texture fills, shadow and glow, theme fonts, charts and SmartArt, Morph, transitions and builds, live HTML blocks, a new look for a built deck, Dock's own signature moments, and style packs for torn-paper collage, kinetic typography, retro CRT, board explainer and pixel art. Its modules are in `references/`. |
 
-The MCP server is `https://app.dock.space/v1/mcp` (remote, OAuth 2.1 with dynamic client registration, so the plugin carries no token). It signs in the first time it's used: in Claude Code run `/mcp`. Using the skills needs a Dock account.
+The MCP server is `https://app.dock.space/v1/mcp` (remote, OAuth 2.1 with dynamic client registration). It signs in the first time it's used: in Claude Code run `/mcp`. Using the skills needs a Dock account.
 
 The plugin is named `dock-space` because "dock" is another company's listing in the Claude plugin directory, and it is shown as "Dock Space". The product is Dock, and the MCP server (`dock`, shown as `plugin:dock-space:dock`) and the skills keep Dock's names.
 
-Docs: [dock.space/agents](https://dock.space/agents) (it sets up the same server with a personal access token; the plugin signs in with OAuth instead) · Privacy: [dock.space/privacy](https://dock.space/privacy) · Terms: [dock.space/terms](https://dock.space/terms)
+Docs: [dock.space/agents](https://dock.space/agents) · Privacy: [dock.space/privacy](https://dock.space/privacy) · Terms: [dock.space/terms](https://dock.space/terms)
 
 ## What the server's tools can do
 
@@ -35,17 +35,17 @@ The MCP server has over 170 tools. Many only read. The others act in your name, 
 | Archive a saved memory | `dock_memory_delete` |
 | Spend your Dock AI credits or quota | `dock_image_generate` (an outside image provider draws the picture from the prompt), `dock_image_cutout`, `dock_slides_svg_picture_generate` |
 | Send pages to an outside service | `dock_slides_convert_from_images` sends the page images to the workspace's OCR provider (Google Vision, when configured) and uses OCR quota |
-| Fetch from the web | `dock_image_search` searches the web for pictures; `dock_asset_upload` given a URL makes Dock's server download it |
+| Fetch from the web | `dock_image_search` searches the web for pictures; `dock_asset_upload` given a URL makes Dock's server fetch it and store a copy |
 
 No tool grants a named person access to an item, and none pays for anything outside your Dock credits.
 
 ## Getting the plugin
 
-The [repository README](https://github.com/gntc-labs/skills#readme) says how to add it in Claude Code and Codex. Codex lists the skills as `dock-space:dock-slides` and `dock-space:dock-slides-visual`.
+The [repository README](https://github.com/gntc-labs/skills#readme) says how to add it in Claude Code and Codex.
 
 ## Where the skills come from
 
-The skills are Dock's own pages, which app.dock.space also publishes at `/.well-known/agent-skills/`. They are copied from `packages/dock-mcp-core/skills/` at Dcard/Dock commit `b278062cdb4765d93b888f3145119bed16d306e0` by [`scripts/sync-dock-skills.mjs`](https://github.com/gntc-labs/skills/blob/main/scripts/sync-dock-skills.mjs). Dock has other skills (`dock-apps`, for apps hosted in Dock); the script copies only `dock-slides` and `dock-slides-visual`. The script edits Dock's text so the skills read only their bundled `references/*.md` files and work only through the MCP server above; those edits, and how to run the script, are in the [repository README](https://github.com/gntc-labs/skills#dock-space-sync). Bump the plugin's version after each sync, as for any other skill change.
+The skills are Dock's own deck pages, edited so they read only the files in this plugin and work only through the MCP server above.
 
 ## Data handling
 
@@ -54,7 +54,7 @@ The skills are Dock's own pages, which app.dock.space also publishes at `/.well-
 - **Your Dock account.** Signing in with OAuth lets the MCP tools read and write the workspaces your account can open, within the scopes you approve. The skills never ask for or type a password.
 - **Decks and sources.** The skills read the decks, pages and PDFs you point them at, and write the decks they build into your Dock workspace, where every member who can open a deck sees it.
 - **Speaker notes.** Each number on a slide gets the URL or document name it came from in that slide's speaker notes.
-- **Pictures and files.** `dock_asset_upload` stores the pictures and files you give it as Dock assets. Given a URL, Dock's server downloads it. `dock_image_search` imports photos and logos it finds.
+- **Pictures and files.** `dock_asset_upload` stores the pictures and files you give it as Dock assets. Given a URL, Dock's server fetches it and stores a copy. `dock_image_search` imports photos and logos it finds.
 - **Local files.** The skills write nothing to your disk.
 
 ### Services the plugin talks to

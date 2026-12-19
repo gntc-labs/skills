@@ -107,6 +107,8 @@ These are Dock's own skills, copied from Dock by `scripts/sync-dock-skills.mjs`;
 
 #### dock-space sync
 
+The copy in `plugins/dock-space/skills/` is from Dcard/Dock commit `b278062cdb4765d93b888f3145119bed16d306e0`. Keep how to sync and release it here, not in the plugin's README: the Claude plugin directory reads run, sync and version-bump steps in a plugin's text as commands (gntc-labs/skills#26).
+
 Copy the commit that app.dock.space serves (an `api/v*` tag of Dcard/Dock):
 
 ```bash
@@ -125,13 +127,12 @@ The script changes these lines and leaves every other byte as Dock wrote it:
 - Text about AI-made pictures (`dock_image_generate`, `dock_slides_svg_picture_generate`), which Dock marks `<!-- ai-media -->`, is cut: Dock's server gives a Claude client neither tool and cuts the same text from what it serves to one. app.dock.space publishes the pages with that text in, so the script compares them with the markers dropped.
 - In `dock-slides-visual/SKILL.md`, the sentence after "ONE `DrawImage` op" names `dock_slides_verb_describe` at its end, because the Claude plugin directory takes the word "op" right before "Read", or right before a code span, for the 1Password CLI.
 - In `dock-slides/references/research.md`, the paragraph that hands web research to Dock's in-app agent's `subagent__spawn` keeps only its "tool missing" branch: search with your own tool. A Claude client has no `subagent__spawn`, and the directory reads that step as starting another agent. Dock keeps the paragraph, because its agent's prompts name the tool.
+- Words the directory reads as commands (gntc-labs/skills#26): in `dock-slides-visual/references/dock-originals.md` "Download as Keynote" becomes "A Keynote export" and `-nofade` becomes "a `<curve>-nofade` option"; in `dock-slides/references/check.md` the `downloadUrl` field is called a file link.
 - `dock-slides/references/link.md` says "the nearest face the deck can use" instead of "installed" (gntc-labs/skills#22). Dock carries the same edit (Dcard/Dock#60239); once app.dock.space serves it, this rewrite no longer matches, the script stops on it, and it is dropped.
 
 Every rewrite stops the script when Dock's page no longer has the text it replaces.
 
 The script stops if a copied page, or the hand-written `plugins/dock-space/README.md` or `plugin.json`, breaks a rule in [`scripts/directory-text.mjs`](scripts/directory-text.mjs) (next section).
-
-To update them, change the skills in Dock, then copy the commit that app.dock.space serves with the sync script, as the [repository README](https://github.com/gntc-labs/skills#readme) says. The script prints any page that differs from what app.dock.space serves now. Bump the plugin's version afterwards, as for any other skill change.
 
 
 ## Layout
@@ -190,7 +191,7 @@ node scripts/directory-text.mjs plugins/vibehost plugins/dock-space
 - The directory's **Data handling** step asks whether any skill sends data to a service other than the declared connectors; the answer "Yes" points reviewers at the plugin's README. `plugins/vibehost/README.md` and `plugins/dock-space/README.md` list every such service and what the skills store, so update them when a skill starts calling something new (for Dock, check after each sync).
 - The directory reads every file that isn't an image or font only up to 256 KiB, and holds any other binary (`.ico`, `.zip`, …) for review. Keep scripts and templates under that size and generate other binaries at build time.
 - From an organisation that is not Verified, the directory accepts only Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO images, with at most 500 KiB of non-image files in the plugin. `.js`, `.mjs`, `.css` and `.html` are refused, which is why the games live in `vibehost-games`, a plugin installed from this marketplace and not submitted to the directory.
-- The directory refuses a plugin whose text it reads as commands or as reading a credential, in every file, README and `plugin.json` included: install steps and package-manager names, shell variables such as `$TOKEN`, settings and credential file names such as `.mcp.json`, agent file names, hook names, Claude Code options, steps that start another agent, `${user_config.…}`, character codes such as `&#39;`, `window.top`, and links not written as `[text](target)`. A shell block in a skill runs only the product's own CLI (`dock`, `vibehost`). Install commands stay in this README, outside the plugin folders; the plugin READMEs link here. A skill that needs a secret asks for it through a `userConfig` option with `sensitive: true`, and examples use a fake value (`YOUR_API_KEY`).
+- The directory refuses a plugin whose text it reads as commands or as reading a credential, in every file, README and `plugin.json` included: install steps and package-manager names, shell variables such as `$TOKEN`, settings and credential file names such as `.mcp.json`, agent file names, hook names, Claude Code options, steps that start another agent, `${user_config.…}`, character codes such as `&#39;`, `window.top`, links not written as `[text](target)`, the word "download", and a maintainer's steps (how to run a sync script, bumping a version, a `scripts/…` path). A shell block in a skill runs only the product's own CLI (`dock`, `vibehost`). Install commands stay in this README, outside the plugin folders; the plugin READMEs link here. A skill that needs a secret asks for it through a `userConfig` option with `sensitive: true`, and examples use a fake value (`YOUR_API_KEY`).
 
 ## License
 
