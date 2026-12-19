@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
-import { IMAGE_FILE, scanPlugin, textHits } from './directory-text.mjs';
+import { IMAGE_FILE, ruleHits, scanPlugin, textHits } from './directory-text.mjs';
 
 const [dock, ref] = process.argv.slice(2);
 if (!dock || !ref) {
@@ -229,7 +229,7 @@ const REWRITES = [
       'h1{position:absolute;left:6%;bottom:10%;margin:0;color:#fff;font:800 4.6vw/1.1 sans-serif}',
       '</style></head><body><canvas></canvas><h1>兩萬顆星，一張投影片</h1><script>',
       'let s = 7; // seeded: the Fallback and the live page draw the same stars',
-      'const rnd = () => ((s = Math.imul(s ^ (s >>> 15), s | 1) + 0x6d2b79f5) >>> 0) / 2 ** 32;',
+      'const rnd = () => { let t = (s += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };',
       'const stars = Array.from({ length: 20000 }, () => [rnd() * Math.PI * 2, 1 + 3 * Math.sqrt(rnd()), (rnd() - 0.5) * 0.3]);',
       "const c = document.querySelector('canvas'), g = c.getContext('2d');",
       'const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; };',
@@ -279,16 +279,16 @@ const REWRITES = [
   ['dock-slides-visual/references/style-packs.md', 'CLI/server PPTX export', 'server PPTX export'],
 ];
 
-// Text that sends the agent somewhere besides the declared MCP server (gntc-labs/skills#26). A copied
+// Text that sends the agent somewhere besides the declared MCP server. A copied
 // page or the plugin README that holds any of it stops the sync: add a rewrite above.
 const OUTSIDE_PATHS = [
-  ['`dock_skill` (modules from the server)', /\bdock_skill\b(?!_)/gu],
+  ['`dock_skill` (modules from the server)', /\bdock_skill\b/gu],
   ['CDN', /\b(?:unpkg|jsdelivr)\b/giu],
   ['PyPI or python-pptx', /\bpypi\b|\bpython-pptx\b/giu],
-  ['EntryDesk sandbox', /ed:\/\/|\bsandbox__|EntryDesk's (?:code )?sandbox/gu],
+  ['EntryDesk sandbox', /ed:\/\/|\bsandbox__|EntryDesk(?:['’]s)? (?:code )?sandbox/gu],
   ['local browser', /\bheadless\b|\bswiftshader\b/giu],
   ['local browser', /\bChrom(?:e|ium)\b/gu],
-  ['`dock` command line', /\bdock (?:slides|file|mcp|login)\b|\bCLI\b|--render\b|\bstdio\b|\bhtml_path\b/gu],
+  ['`dock` command line', /\bdock\s+(?:slides|file|mcp|login)\b|\bCLI\b|--render\b|\bstdio\b|\bhtml_path\b/gu],
 ];
 const sha = git(['rev-parse', '--verify', `${ref}^{commit}`]).trim();
 const source = new Map(
@@ -317,9 +317,11 @@ for (const [page, from, to] of REWRITES) {
 }
 // A `<skill>/<module>` name outside fenced code becomes a link to that module's file in the copy.
 const MODULE_NAME = /(?<!\[)`(dock-slides(?:-visual)?)\/([a-z-]+)`/gu;
+// A fenced code block, indented ones (inside a list item) included.
+const FENCED = /(^[ \t]*```[\s\S]*?^[ \t]*```)/gmu;
 for (const [file, bytes] of copy) {
   if (!file.endsWith('.md')) continue;
-  const parts = bytes.toString('utf8').split(/(^```[\s\S]*?^```)/mu);
+  const parts = bytes.toString('utf8').split(FENCED);
   const linked = parts.map((part, i) =>
     i % 2
       ? part
@@ -331,21 +333,18 @@ for (const [file, bytes] of copy) {
   );
   copy.set(file, Buffer.from(linked.join('')));
 }
-const outsideHits = text =>
-  OUTSIDE_PATHS.flatMap(([kind, pattern]) => (text.match(pattern) ?? []).map(found => `${kind}: ${JSON.stringify(found)}`));
 const pages = [...copy].filter(([file]) => file.endsWith('.md')).map(([file, bytes]) => [file, bytes.toString('utf8')]);
 
-const flagged = [...copy].flatMap(([file, bytes]) => [
-  ...(IMAGE_FILE.test(file) ? [`${file}: image file name`] : []),
-  ...(file.endsWith('.md') ? textHits(bytes.toString('utf8')).map(hit => `${file}: ${hit}`) : []),
-  ...(file.endsWith('.md') ? outsideHits(bytes.toString('utf8')).map(hit => `${file}: ${hit}`) : []),
-]);
+const flagged = [
+  ...[...copy.keys()].filter(file => IMAGE_FILE.test(file)).map(file => `${file}: image file name`),
+  ...pages.flatMap(([file, text]) => [...textHits(text), ...ruleHits(OUTSIDE_PATHS, text)].map(hit => `${file}: ${hit}`)),
+];
 if (flagged.length)
   throw new Error(`copied pages hold text the Claude plugin directory refuses (add a rewrite to REWRITES):\n  ${flagged.join('\n  ')}`);
 
 // Fenced code is skipped: the examples hold `](` that are not links.
 const broken = pages.flatMap(([file, text]) =>
-  [...text.replace(/^```[\s\S]*?^```/gmu, '').matchAll(/\]\(([^)\s]+)\)/gu)]
+  [...text.replace(FENCED, '').matchAll(/\]\(([^)\s]+)\)/gu)]
     .map(([, target]) => target)
     .filter(target => !/^(?:[a-z]+:|#)/u.test(target))
     .filter(target => !copy.has(posix.normalize(posix.join(posix.dirname(file), target.split('#')[0]))))
@@ -356,7 +355,7 @@ if (broken.length) throw new Error(`links that reach no copied file:\n  ${broken
 const marker = /(Dcard\/Dock commit `)[0-9a-f]{40}(`)/u;
 const text = readFileSync(readme, 'utf8');
 if (!marker.test(text)) throw new Error('plugins/dock-space/README.md has no "Dcard/Dock commit `<40-hex sha>`" line');
-const readmeOutside = outsideHits(text);
+const readmeOutside = ruleHits(OUTSIDE_PATHS, text);
 if (readmeOutside.length)
   throw new Error(`plugins/dock-space/README.md sends the agent past the MCP server:\n  ${readmeOutside.join('\n  ')}`);
 

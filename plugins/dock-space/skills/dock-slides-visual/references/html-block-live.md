@@ -70,7 +70,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 h1{position:absolute;left:6%;bottom:10%;margin:0;color:#fff;font:800 4.6vw/1.1 sans-serif}
 </style></head><body><canvas></canvas><h1>兩萬顆星，一張投影片</h1><script>
 let s = 7; // seeded: the Fallback and the live page draw the same stars
-const rnd = () => ((s = Math.imul(s ^ (s >>> 15), s | 1) + 0x6d2b79f5) >>> 0) / 2 ** 32;
+const rnd = () => { let t = (s += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
 const stars = Array.from({ length: 20000 }, () => [rnd() * Math.PI * 2, 1 + 3 * Math.sqrt(rnd()), (rnd() - 0.5) * 0.3]);
 const c = document.querySelector('canvas'), g = c.getContext('2d');
 const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; };
