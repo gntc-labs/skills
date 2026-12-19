@@ -96,6 +96,13 @@ export function textHits(text) {
 // or installs a skill, plugin or connector (dock-space 0.1.9: "a skill that people who can read it can
 // switch on"). These are guesses from the refusals: vibehost 0.4.1 passed with the README setup steps,
 // so for it they are printed and do not fail the run.
+// The bisect of dock-space 0.1.11–0.1.13 pinned the last refusal on one README paragraph: why the plugin
+// is named dock-space, with the server's `plugin:dock-space:dock` name, which reads like a reference to
+// install.
+export const LISTING_NOTES = [
+  ['plugin identifier', /\bplugin:[\w-]+:[\w-]+/gu],
+  ['listing-name note', /\b(?:plugin|it) (?:is|was) named\b[^.\n]{0,80}\bbecause\b/giu],
+];
 export const SETUP_STEPS = [
   ['setup step', /\bhow to (?:add|install|set up|enable|connect|sign in)\b|\b(?:run|type) `?\/[\w-]+|\bin (?:Claude Code|Codex),? run\b/giu],
 ];
@@ -134,7 +141,7 @@ export function guessedHits(folder) {
     .filter(path => TEXT_TYPES.has(extname(path).toLowerCase()))
     .flatMap(path => {
       const file = relative(folder, path);
-      const rules = file === 'README.md' ? [...SETUP_STEPS, ...ENABLE_STEPS] : ENABLE_STEPS;
+      const rules = file === 'README.md' ? [...SETUP_STEPS, ...LISTING_NOTES, ...ENABLE_STEPS] : ENABLE_STEPS;
       return ruleHits(rules, readFileSync(path, 'utf8')).map(hit => `${file}: ${hit}`);
     });
 }
