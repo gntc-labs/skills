@@ -94,9 +94,8 @@ export function textHits(text) {
 // What the directory read as "install steps in plain words" (gntc-labs/skills#26): setup steps in a
 // plugin's README (dock-space 0.1.8, with no install word left), and text where someone turns on, adds
 // or installs a skill, plugin or connector (dock-space 0.1.9: "a skill that people who can read it can
-// switch on"). These are
-// guesses from the refusals: vibehost 0.4.1 passed with the README setup steps, so for it they are
-// printed and do not fail the run.
+// switch on"). These are guesses from the refusals: vibehost 0.4.1 passed with the README setup steps,
+// so for it they are printed and do not fail the run.
 export const SETUP_STEPS = [
   ['setup step', /\bhow to (?:add|install|set up|enable|connect|sign in)\b|\b(?:run|type) `?\/[\w-]+|\bin (?:Claude Code|Codex),? run\b/giu],
 ];
