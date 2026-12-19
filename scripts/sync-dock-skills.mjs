@@ -297,9 +297,9 @@ const REWRITES = [
 const OUTSIDE_PATHS = [
   ['`dock_skill` (modules from the server)', /\bdock_skill\b/gu],
   ['CDN', /\b(?:unpkg|jsdelivr|cdnjs|esm\.sh|skypack)\b/giu],
-  ['URL outside Dock', /https?:\/\/(?!(?:app\.)?dock\.space\b|github\.com\/gntc-labs\/)[a-z0-9]/giu],
+  ['URL outside Dock', /https?:\/\/(?!(?:app\.)?dock\.space(?![\w.-])|github\.com\/gntc-labs\/)[a-z0-9]/giu],
   ['PyPI or python-pptx', /\bpypi\b|\bpython-pptx\b/giu],
-  ['EntryDesk sandbox', /ed:\/\/|\bsandbox__|\bsandbox agent\b|EntryDesk(?:['’]s)? (?:[a-z]+ )?sandbox/gu],
+  ['EntryDesk sandbox', /ed:\/\/|\bsandbox__|\b[Ss]andbox agent\b|EntryDesk(?:['’]s)? (?:[A-Za-z]+ )?sandbox/gu],
   ['local browser', /\bheadless\b|\bswiftshader\b/giu],
   ['local browser', /\bChrom(?:e|ium)\b|\bEdge\b|\bDOCK_CHROME\b/gu],
   ['`dock` command line', /`dock\s+[a-z]|\bdock\s+(?:slides|file|mcp|login|auth|api)\b|\bCLI\b|--render\b|\bstdio\b|\bhtml_path\b/gu],
