@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "dock": {
+      "type": "streamable-http",
+      "url": "https://app.dock.space/v1/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://app.dock.space/v1/oauth/authorize",
+            "tokenUrl": "https://app.dock.space/v1/oauth/token",
+            "registrationUrl": "https://app.dock.space/v1/oauth/register",
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
+    }
+  }
+}

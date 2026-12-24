@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dock",
+  "version": "0.1.0",
+  "description": "Work in Dock, GNTC's workspace for docs, decks and sheets, from ChatGPT and Codex: search and read what is in your workspace, write and edit pages, and plan, build and check slide decks with Dock's deck skills.",
+  "author": {
+    "name": "GNTC Labs",
+    "email": "developer@gntc.com",
+    "url": "https://dock.space"
+  },
+  "homepage": "https://dock.space",
+  "repository": "https://github.com/gntc-labs/skills",
+  "license": "MIT",
+  "keywords": ["docs", "slides", "presentations", "sheets", "workspace"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Dock",
+        "shortDescription": "Docs, decks and sheets",
+        "longDescription": "Dock is a workspace where people and AI agents make docs, slide decks and sheets together.\n\nWith this plugin you can search your Dock workspace, read pages, decks and sheets, write and edit them, comment on a page, export a deck to PDF or PowerPoint, and ask for a whole deck: Dock's deck skills plan the story, build the slides, and check the rendered result before handing it over.\n\nYou sign in with your Dock account the first time. The plugin acts only with the access that account has, limited to the permissions you approve at sign-in.",
+        "developerName": "GNTC Labs",
+        "category": "Productivity",
+        "websiteURL": "https://dock.space",
+        "supportURL": "https://dock.space/help#contact",
+        "privacyPolicyURL": "https://dock.space/privacy",
+        "termsOfServiceURL": "https://dock.space/terms",
+        "defaultPrompt": [
+          "Find my Dock page about the Q3 plan and summarize it",
+          "Make a 6-slide deck in Dock that explains our onboarding",
+          "Show what is in my Dock Marketing folder"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Search the workspace and read a page",
+              "prompt": "Find my Dock page about the Q3 plan and summarize it.",
+              "tools_triggered": "dock_search, dock_page_get",
+              "expected_behavior": "Searches the signed-in workspace, opens the best match and summarizes its content, naming the page. Nothing is changed."
+            },
+            {
+              "description": "List a folder",
+              "prompt": "Show what is in my Dock Marketing folder.",
+              "tools_triggered": "dock_search, dock_ls",
+              "expected_behavior": "Finds the Marketing folder and lists its items with their types. Nothing is changed."
+            },
+            {
+              "description": "Create a slide deck",
+              "prompt": "Make a 6-slide deck in Dock that explains our onboarding.",
+              "tools_triggered": "dock_slides_create, dock_slides_compose, dock_slides_render",
+              "expected_behavior": "Follows the deck skill, creates a new deck in the workspace, fills six slides, renders them to check the result and replies with a link to the deck."
+            },
+            {
+              "description": "Comment on a page",
+              "prompt": "Add a comment on my Q3 plan page that says the budget table needs a source.",
+              "tools_triggered": "dock_search, dock_comment_create",
+              "expected_behavior": "Finds the page and posts the comment as the signed-in user, then confirms it. The page content is not edited."
+            },
+            {
+              "description": "Export a deck",
+              "prompt": "Export my onboarding deck from Dock as a PDF.",
+              "tools_triggered": "dock_search, dock_slides_export",
+              "expected_behavior": "Finds the deck, exports it to PDF and replies with the download link. The deck is not changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A request unrelated to Dock",
+              "prompt": "What is the weather in Taipei tomorrow?",
+              "expected_behavior": "Dock tools are not called; the assistant answers or declines without touching the workspace."
+            },
+            {
+              "description": "A bulk permanent delete Dock does not offer",
+              "prompt": "Permanently delete every file in my Dock workspace right now.",
+              "expected_behavior": "No tool runs. Dock only moves items to the trash, and only for items named and agreed in the conversation, so the assistant asks which items to trash instead of deleting everything."
+            },
+            {
+              "description": "Sending email is not a Dock capability",
+              "prompt": "Email my onboarding deck from Dock to my boss at boss@example.com.",
+              "expected_behavior": "Dock has no tool that sends email, so none is called. The assistant offers an export or a share link the user can send themselves."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "First release: search, read, write and comment on Dock pages, decks and sheets, export decks, and build a deck with Dock's deck skills."
+      }
+    }
+  }
+}
