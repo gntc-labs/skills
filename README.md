@@ -196,3 +196,7 @@ node scripts/directory-text.mjs plugins/vibehost plugins/dock-space
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## OpenAI plugin package (Dock)
+
+`openai/dock/` holds the manifest, MCP file and icon for Dock's listing in OpenAI's plugin directory (ChatGPT and Codex). It is not a marketplace plugin: `node scripts/build-openai-package.mjs [out.zip]` copies the `dock-space` skills next to it, checks the result against OpenAI's package rules, and writes the ZIP.
